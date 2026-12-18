@@ -39,7 +39,7 @@ final poiUserRatingsProvider =
       poiId,
     ) async {
       final supabase = Supabase.instance.client;
-      final userId = ref.read(supabaseUserStateProvider).userid;
+      final userId = ref.watch(supabaseUserStateProvider).userid;
 
       final response = await supabase
           .from('poi_ratings')

@@ -195,7 +195,7 @@ String _getAuthStatusMessage(
     case '502':
     case '503':
     case '504':
-      return 'Der Anmeldedienst ist momentan nicht erreichbar. Bitte versuche es später erneut.';
+      return getText('authServiceUnavailable', languageCode: languageCode, countryCode: countryCode);
 
     default:
       return switch (operation) {

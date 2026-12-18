@@ -172,11 +172,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage>
                       },
                     ),
                   ),
-        
+
                 Positioned(
                   top: 30,
                   left: 25,
-                  child: Image.asset('assets/icons/basel-no-bg.png', height: 28),
+                  child: Image.asset(
+                    'assets/icons/basel-no-bg.png',
+                    height: 28,
+                  ),
                 ),
                 Positioned(
                   top: 20,
@@ -184,7 +187,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage>
                   child: IconButton(
                     key: _filterKey,
                     iconSize: 50,
-                    icon: Iconify(Mdi.map_search, size: 30),
+                    icon: Iconify(
+                      Mdi.map_search,
+                      size: 30,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
                     onPressed: toggleCategoryMenu,
                   ),
                 ),

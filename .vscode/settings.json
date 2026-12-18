@@ -26,5 +26,13 @@
   },
   "json.schemaDownload.trustedDomains": {
     "https://supabase.com/schemas/": true
-  }
+  },
+  "cSpell.words": [
+    "Anmelden",
+    "entdecken",
+    "joinus",
+    "prefs",
+    "stadtschreiber",
+    "werden"
+  ]
 }

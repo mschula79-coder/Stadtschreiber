@@ -1,37 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:stadtschreiber/models/user_profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'supabase_user_profile_provider.dart';
 
 class SupabaseUserState {
-  final String userid;
-  final String username;
-  final bool isAdmin;
-  final bool isEditor;
+  final UserProfile profile;
   final bool loading;
 
-  SupabaseUserState({
-    required this.userid,
-    required this.username,
-    required this.isAdmin,
-    required this.isEditor,
-    required this.loading,
-  });
+  const SupabaseUserState({required this.profile, required this.loading});
 
-  factory SupabaseUserState.loadingState() => SupabaseUserState(
-    userid: '',
-    username: '',
-    isAdmin: false,
-    isEditor: false,
-    loading: true,
-  );
-
-  factory SupabaseUserState.loggedOut() => SupabaseUserState(
-    userid: '',
-    username: '',
-    isAdmin: false,
-    isEditor: false,
+  factory SupabaseUserState.loggedOut() => const SupabaseUserState(
+    profile: UserProfile(
+      id: '',
+      username: 'anonymous',
+      email: '',
+      role: 'guest',
+    ),
     loading: false,
   );
+
+  bool get isAdmin => profile.isAdmin;
+
+  bool get isEditor => profile.isEditor;
+
+  bool get isLocalGuide => profile.isLocalGuide;
+
+  bool get isUser => profile.isUser;
+
+  bool get isGuest => profile.isGuest;
+
+  String get userid => profile.id;
+
+  String get username => profile.username;
 }
 
 final supabaseUserStateProvider =
@@ -44,21 +43,16 @@ class SupabaseUserStateNotifier extends Notifier<SupabaseUserState> {
   SupabaseUserState build() {
     final auth = Supabase.instance.client.auth;
 
-    state = SupabaseUserState.loadingState();
+    state = SupabaseUserState.loggedOut();
 
-    final session = auth.currentSession;
-    if (session?.user != null) {
-      loadProfile(session!.user.id);
-    } else {
-      state = SupabaseUserState.loggedOut();
-    }
-
-    auth.onAuthStateChange.listen((data) {
+    final authSubscription = auth.onAuthStateChange.listen((data) {
       final event = data.event;
       final session = data.session;
 
-      if (event == AuthChangeEvent.signedIn && session?.user != null) {
-        loadProfile(session!.user.id);
+      if ((event == AuthChangeEvent.signedIn ||
+              event == AuthChangeEvent.initialSession) &&
+          session?.user != null) {
+        loadProfile();
       }
 
       if (event == AuthChangeEvent.signedOut) {
@@ -66,28 +60,33 @@ class SupabaseUserStateNotifier extends Notifier<SupabaseUserState> {
       }
     });
 
+    ref.onDispose(() {
+      authSubscription.cancel();
+    });
+
     return state;
   }
 
-  Future<void> loadProfile(String userId) async {
-    ref.invalidate(supabaseUserProfileLoaderProvider);
-    
-    final profileAsync = await ref.read(
-      supabaseUserProfileLoaderProvider.future,
-    );
+  Future<void> loadProfile() async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
 
-    state = SupabaseUserState(
-      userid: userId,
-      username: profileAsync?.username ?? '',
-      isAdmin: profileAsync?.isAdmin ?? false,
-      isEditor: profileAsync?.isEditor ?? false,
-      loading: false,
-    );
+    if (userId == null) {
+      state = SupabaseUserState.loggedOut();
+      return;
+    }
+
+    try {
+      final json = await Supabase.instance.client
+          .from('profiles')
+          .select()
+          .eq('id', userId)
+          .single();
+
+      final profile = UserProfile.fromJson(json);
+
+      state = SupabaseUserState(profile: profile, loading: false);
+    } catch (_) {
+      state = SupabaseUserState.loggedOut();
+    }
   }
-
-  bool isEditor() {
-    if (state.isAdmin) return true;
-    return state.isEditor; 
-  }
-
 }

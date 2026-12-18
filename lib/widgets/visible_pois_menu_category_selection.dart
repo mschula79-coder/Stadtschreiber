@@ -550,9 +550,7 @@ class _PoiCategorySelectionState extends ConsumerState<PoiCategorySelection> {
       ),
     );
 
-    final isAdmin = ref.watch(
-      supabaseUserStateProvider.select((state) => state.isAdmin),
-    );
+    final isAdmin = ref.read(supabaseUserStateProvider).isAdmin;    
 
     final poiCount = poiCounts[categorySlug];
 

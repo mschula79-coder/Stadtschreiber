@@ -21,7 +21,7 @@ class PoiPanelGalleryTab extends ConsumerWidget {
     final user = ref.watch(supabaseUserStateProvider);
     final username = user.username;
     final panelHeight = ref.read(appStateProvider).panelHeight;
-    final isEditor = ref.watch(supabaseUserStateProvider.notifier).isEditor();
+    final isEditor = user.isEditor;
     final isEditModeEnabled =
         ref.watch(appStateProvider).isPoiEditMode && isEditor;
 

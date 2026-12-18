@@ -53,6 +53,7 @@ class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
   @override
   Widget build(BuildContext context) {
     final userId = ref.watch(supabaseUserStateProvider).userid;
+    final appUser = ref.watch(supabaseUserStateProvider);
 
     final locale = ref.watch(localeProvider);
 
@@ -111,8 +112,26 @@ class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
               ),
             ],
           ),
-          children: [
-            favoriteListsAsync.when(
+          children: 
+          [
+            appUser.isGuest
+          ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+            Text('Melde dich an, um deine Favoritenlisten zu sehen oder registriere dich, um eigene Favoritenlisten zu erstellen.', style: TextStyle(fontSize: 14, color: Colors.grey.shade600),),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/welcome',
+                  (_) => false,
+                );
+              },
+              child: Text('Zum Startbildschirm zurückkehren', style: TextStyle(fontSize: 14),),
+            ),
+          ],)
+          : favoriteListsAsync.when(
               data: (favoriteLists) {
                 if (favoriteLists.isEmpty) {
                   return Padding(

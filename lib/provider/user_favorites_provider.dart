@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 final userFavoritesProvider = FutureProvider<List<UserFavoriteDTO>>((ref) async {
   final supabase = Supabase.instance.client;
   final userID = ref.watch(supabaseUserStateProvider).userid;
-
+  
   // 1) Listen des Users laden
   final lists = await supabase
       .from('favorite_lists')

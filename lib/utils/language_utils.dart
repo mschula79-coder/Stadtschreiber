@@ -41,7 +41,11 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
 
   switch (textCode) {
     case 'aboutus':
-      return 'Über Stadtschreiber'; // TODO translate
+      return localization.aboutus;
+    case 'accept':
+      return localization.accept;
+    case 'activateAdminUITooltip':
+      return localization.activateAdminUITooltip;
     case 'add':
       return localization.add;
     case 'addToList':
@@ -52,13 +56,110 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.apply;
     case 'attention':
       return localization.attention;
+    case 'authActionForbidden':
+      return localization.authActionForbidden;
+    case 'authCaptchaFailed':
+      return localization.authCaptchaFailed;
+    case 'authConfirmationLinkInvalid':
+      return localization.authConfirmationLinkInvalid;
+    case 'authConflict':
+      return localization.authConflict;
+    case 'authDatabaseUserCreationFailed':
+      return localization.authDatabaseUserCreationFailed;
+    case 'authDataStatus422':
+      return localization.authDataStatus422;
+    case 'authEmailConfirmationFailed':
+      return localization.authEmailConfirmationFailed;
+    case 'authEmailConfirmationSent':
+      return localization.authEmailConfirmationSent;
+    case 'authEmailNotAuthorized':
+      return localization.authEmailNotAuthorized;
+    case 'authEmailNotConfirmed':
+      return localization.authEmailNotConfirmed;
+    case 'authEmailNotValid':
+      return localization.authEmailNotValid;
+    case 'authEmailProviderDisabled':
+      return localization.authEmailProviderDisabled;
+    case 'authEmailRateLimit':
+      return localization.authEmailRateLimit;
+    case 'authFlowExpired':
+      return localization.authFlowExpired;
+    case 'authIdentityLinkFailed':
+      return localization.authIdentityLinkFailed;
+    case 'authInvalidCredentials':
+      return localization.authInvalidCredentials;
+    case 'authInvalidEmailAddress':
+      return localization.authInvalidEmailAddress;
+    case 'authInvalidLogin':
+      return localization.authInvalidLogin;
+    case 'authLoginFailed':
+      return localization.authLoginFailed;
+    case 'authLoginStatus400':
+      return localization.authLoginStatus400;
+    case 'authNetworkError':
+      return localization.authNetworkError;
+    case 'authOtpDisabled':
+      return localization.authOtpDisabled;
+    case 'authOtpExpired':
+      return localization.authOtpExpired;
+    case 'authPasswordResetFailed':
+      return localization.authPasswordResetFailed;
+    case 'authPasswordResetStatus400':
+      return localization.authPasswordResetStatus400;
+    case 'authPasswordUpdateFailed':
+      return localization.authPasswordUpdateFailed;
+    case 'authPasswordUpdateStatus400':
+      return localization.authPasswordUpdateStatus400;
+    case 'authPasswordUpdateStatus422':
+      return localization.authPasswordUpdateStatus422;
+    case 'authReauthenticationInvalid':
+      return localization.authReauthenticationInvalid;
+    case 'authReauthenticationNeeded':
+      return localization.authReauthenticationNeeded;
+    case 'authRegistrationFailed':
+      return localization.authRegistrationFailed;
+    case 'authRegistrationStatus400':
+      return localization.authRegistrationStatus400;
+    case 'authRegistrationStatus422':
+      return localization.authRegistrationStatus422;
+    case 'authRequestRateLimit':
+      return localization.authRequestRateLimit;
+    case 'authResendConfirmationEmail':
+      return localization.authResendConfirmationEmail;
+    case 'authRoleUpdateFailed':
+      return localization.authRoleUpdateFailed;
+    case 'authSamePassword':
+      return localization.authSamePassword;
+    case 'authServiceUnavailable':
+      return localization.authServiceUnavailable;
+    case 'authSessionExpired':
+      return localization.authSessionExpired;
+    case 'authSignupDisabled':
+      return localization.authSignupDisabled;
+    case 'authStatus429':
+      return localization.authStatus429;
+    case 'authUnexpectedFailure':
+      return localization.authUnexpectedFailure;
+    case 'authUserAlreadyExists':
+      return localization.authUserAlreadyExists;
+    case 'authUserBanned':
+      return localization.authUserBanned;
+    case 'authUserDeletionFailed':
+      return localization.authUserDeletionFailed;
+    case 'authWeakPassword':
+      return localization.authWeakPassword;
+    case 'back':
+      return localization.back;
+    case 'backToLogin':
+      return localization.backToLogin;
+    case 'backtowelcome':
+      return localization.backtowelcome;
     case 'becomeTester':
-      return 'Werde App Tester';
+      return localization.becomeTester;
     case 'cancel':
       return localization.cancel;
     case 'categories':
       return localization.categories;
-
     case 'changePassword':
       return localization.changePassword;
     case 'checkEmail':
@@ -67,24 +168,32 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.close;
     case 'comments':
       return localization.comments;
-    case 'confirmDeletionOfPoint':
-      return localization.confirmDeletionOfPoint;
     case 'confirmDeletionOfList1':
       return localization.confirmDeletionOfList1;
     case 'confirmDeletionOfList2':
       return localization.confirmDeletionOfList2;
+    case 'confirmDeletionOfPoint':
+      return localization.confirmDeletionOfPoint;
     case 'confirmEmail':
       return localization.confirmEmail;
     case 'confirmPassword':
       return localization.confirmPassword;
+    case 'continueAsGuest':
+      return localization.continueAsGuest;
+    case 'continueAsGuestTooltip':
+      return localization.continueAsGuestTooltip;
     case 'criterion':
       return localization.criterion;
     case 'deleteDate':
       return localization.deleteDate;
-    case 'deleteUser':
-      return localization.deleteUser;
     case 'deleteList':
       return localization.deleteList;
+    case 'deleteUser':
+      return localization.deleteUser;
+    case 'deleteUserAlert':
+      return localization.deleteUserAlert;
+    case 'deleteUserConfirmation':
+      return localization.deleteUserConfirmation;
     case 'description':
       return localization.description;
     case 'done':
@@ -105,19 +214,20 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.editGeometryPointsInstruction;
     case 'editImageInformation':
       return localization.editImageInformation;
-    case 'editLocation':
-      return 'Standort bearbeiten';
     case 'editLinks':
       return localization.editLinks;
+    case 'editLocation':
+      return localization.editLocation;
     case 'editProfile':
       return localization.editProfile;
     case 'editRatingCriterion':
       return localization.editRatingCriterion;
     case 'email':
       return localization.email;
+    case 'emailAlreadyExists':
+      return localization.emailAlreadyExists;
     case 'enterEmail':
-      return 'Bitte gib deine E-Mail-Adresse ein.';
-
+      return localization.enterEmail;
     case 'enterName':
       return localization.enterName;
     case 'error':
@@ -128,17 +238,18 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.features;
     case 'filterCategories':
       return localization.filterCategories;
-    case 'finishDragMode':
-      return localization.finishDragMode;
     case 'filterFeatures':
       return localization.filterFeatures;
-
+    case 'finishDragMode':
+      return localization.finishDragMode;
     case 'finishEditMode':
       return localization.finishEditMode;
     case 'geometryType':
       return localization.geometryType;
     case 'hello':
       return localization.hello;
+    case 'importOSMTooltip':
+      return localization.importOSMTooltip;
     case 'joinus1':
       return localization.joinus1;
     case 'joinus2':
@@ -149,17 +260,46 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.line;
     case 'links':
       return localization.links;
+    case 'localGuide':
+      return localization.localGuide;
+    case 'localGuideCommitment':
+      return localization.localGuideCommitment;
+    case 'localGuideCommitment1':
+      return localization.localGuideCommitment1;
+    case 'localGuideCommitment2':
+      return localization.localGuideCommitment2;
+    case 'localGuideCommitment3':
+      return localization.localGuideCommitment3;
+    case 'localGuideCommitment4':
+      return localization.localGuideCommitment4;
+    case 'localGuideCommitment5':
+      return localization.localGuideCommitment5;
+    case 'localGuideCommitment6':
+      return localization.localGuideCommitment6;
+    case 'localGuideCommitment7':
+      return localization.localGuideCommitment7;
+    case 'localGuideCommitment8':
+      return localization.localGuideCommitment8;
+    case 'localGuideDescription':
+      return localization.localGuideDescription;
+    case 'localGuideDescription2':
+      return localization.localGuideDescription2;
+    case 'localGuideRegistrationSuccess':
+      return localization.localGuideRegistrationSuccess;
+    case 'localGuideRequirementsNotAccepted':
+      return localization.localGuideRequirementsNotAccepted;
     case 'location':
-      return 'Standort';
-
+      return localization.location;
     case 'locationAndGeometrie':
       return localization.locationAndGeometrie;
     case 'login':
       return localization.login;
     case 'loginRequired':
       return localization.loginRequired;
+    case 'logoutBackToWelcomeTooltip':
+      return localization.logoutBackToWelcomeTooltip;
     case 'moveLocation':
-      return "Standort anpassen";
+      return localization.moveLocation;
     case 'moveMapMessage':
       return localization.moveMapMessage;
     case 'msgArticleEditError':
@@ -187,11 +327,13 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
     case 'noFavoritesListsAvailable':
       return localization.noFavoritesListsAvailable;
     case 'noGeometryPoints':
-      return 'Keine Geometrie gespeichert';
+      return localization.noGeometryPoints;
     case 'noPoiFound':
       return localization.noPoiFound;
     case 'noPoiFoundWithTheseCriteria':
       return localization.noPoiFoundWithTheseCriteria;
+    case 'note':
+      return localization.note;
     case 'password':
       return localization.password;
     case 'passwordChanged':
@@ -208,13 +350,26 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.point;
     case 'polygone':
       return localization.polygone;
+    case 'preferences':
+      return localization.preferences;
     case 'processLink':
       return localization.processLink;
     case 'register':
       return localization.register;
+    case 'registerAs':
+      return localization.registerAs;
+    case 'registerAsLocalGuide':
+      return localization.registerAsLocalGuide;
+    case 'registerAsLocalGuideTooltip':
+      return localization.registerAsLocalGuideTooltip;
+    case 'registerAsUser':
+      return localization.registerAsUser;
+    case 'registerTooltip':
+      return localization.registerTooltip;
     case 'removeSelection':
       return localization.removeSelection;
-    // TODO Hinweis übersetzen
+    case 'resendConfirmationEmail':
+      return localization.resendConfirmationEmail;
     case 'resetLinkSent':
       return localization.resetLinkSent;
     case 'results':
@@ -231,6 +386,8 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.selectAll;
     case 'selectCategory':
       return localization.selectCategory;
+    case 'selectLanguage':
+      return localization.selectLanguage;
     case 'selectLengthOfPoiList':
       return localization.selectLengthOfPoiList;
     case 'selectRatingCriterion':
@@ -239,6 +396,8 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.setNewPassword;
     case 'slogan':
       return localization.slogan;
+    case 'toggleMapDesign':
+      return localization.toggleMapDesign;
     case 'underConstruction':
       return localization.underConstruction;
     case 'upload':
@@ -247,88 +406,12 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.user;
     case 'username':
       return localization.userName;
-    case 'authActionForbidden':
-      return localization.authActionForbidden;
-    case 'authCaptchaFailed':
-      return localization.authCaptchaFailed;
-    case 'authConfirmationLinkInvalid':
-      return localization.authConfirmationLinkInvalid;
-    case 'authConflict':
-      return localization.authConflict;
-    case 'authDataStatus422':
-      return localization.authDataStatus422;
-    case 'authEmailConfirmationFailed':
-      return localization.authEmailConfirmationFailed;
-    case 'authEmailNotAuthorized':
-      return localization.authEmailNotAuthorized;
-    case 'authEmailNotConfirmed':
-      return localization.authEmailNotConfirmed;
-    case 'authEmailProviderDisabled':
-      return localization.authEmailProviderDisabled;
-    case 'authEmailRateLimit':
-      return localization.authEmailRateLimit;
-    case 'authFlowExpired':
-      return localization.authFlowExpired;
-    case 'authIdentityLinkFailed':
-      return localization.authIdentityLinkFailed;
-    case 'authInvalidCredentials':
-      return localization.authInvalidCredentials;
-    case 'authInvalidEmailAddress':
-      return localization.authInvalidEmailAddress;
-    case 'authInvalidLogin':
-      return localization.authInvalidLogin;
-    case 'authLoginFailed':
-      return localization.authLoginFailed;
-    case 'authLoginStatus400':
-      return localization.authLoginStatus400;
-    case 'authOtpDisabled':
-      return localization.authOtpDisabled;
-    case 'authOtpExpired':
-      return localization.authOtpExpired;
-    case 'authPasswordResetFailed':
-      return localization.authPasswordResetFailed;
-    case 'authPasswordResetStatus400':
-      return localization.authPasswordResetStatus400;
-    case 'authPasswordUpdateFailed':
-      return localization.authPasswordUpdateFailed;
-    case 'authPasswordUpdateStatus400':
-      return localization.authPasswordUpdateStatus400;
-    case 'authPasswordUpdateStatus422':
-      return localization.authPasswordUpdateStatus422;
-    case 'authRegistrationFailed':
-      return localization.authRegistrationFailed;
-    case 'authRegistrationStatus400':
-      return localization.authRegistrationStatus400;
-    case 'authRegistrationStatus422':
-      return localization.authRegistrationStatus422;
-    case 'authRequestRateLimit':
-      return localization.authRequestRateLimit;
-    case 'authSamePassword':
-      return localization.authSamePassword;
-    case 'authServiceUnavailable':
-      return localization.authServiceUnavailable;
-    case 'authSessionExpired':
-      return localization.authSessionExpired;
-    case 'authSignupDisabled':
-      return localization.authSignupDisabled;
-    case 'authStatus429':
-      return localization.authStatus429;
-    case 'authUnexpectedFailure':
-      return localization.authUnexpectedFailure;
-    case 'authUserAlreadyExists':
-      return localization.authUserAlreadyExists;
-    case 'authUserBanned':
-      return localization.authUserBanned;
-    case 'authWeakPassword':
-      return localization.authWeakPassword;
-    case 'authDatabaseUserCreationFailed':
-      return localization.authDatabaseUserCreationFailed;
-    case 'authNetworkError':
-      return localization.authNetworkError;
-    case 'authReauthenticationInvalid':
-      return localization.authReauthenticationInvalid;
-    case 'authReauthenticationNeeded':
-      return localization.authReauthenticationNeeded;
+    case 'usernameRequired':
+      return localization.usernameRequired;
+    case 'usernameTaken':
+      return localization.usernameTaken;
+    case 'userRegistrationInfo':
+      return localization.userRegistrationInfo;
     default:
       return 'NO TEXT FOUND FOR $textCode';
   }

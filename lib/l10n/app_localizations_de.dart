@@ -540,6 +540,179 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authWeakPassword =>
       'Das Passwort erfüllt die Sicherheitsanforderungen nicht. Verwende mindestens 8 Zeichen.';
+
+  @override
+  String get aboutus => 'Über Stadtschreiber';
+
+  @override
+  String get accept => 'Akzeptieren';
+
+  @override
+  String get activateAdminUITooltip => 'Admin UI aktivieren/deaktivieren';
+
+  @override
+  String get back => 'Zurück';
+
+  @override
+  String get backToLogin => 'Zurück zum Login';
+
+  @override
+  String get backtowelcome => 'Zurück zum Welcome-Screen';
+
+  @override
+  String get becomeTester => 'Werde App Tester';
+
+  @override
+  String get continueAsGuest => 'Als Gast fortfahren';
+
+  @override
+  String get continueAsGuestTooltip =>
+      'Die App kann ohne Registrierung genutzt werden. Einige Funktionen wie persönliche Listen stehen nur registrierten Benutzern zur Verfügung.';
+
+  @override
+  String get deleteUserAlert =>
+      'Dein Benutzerkonto wird endgültig gelöscht.\n\nDieser Vorgang kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteUserConfirmation => 'Konto endgültig löschen?';
+
+  @override
+  String get editLocation => 'Standort bearbeiten';
+
+  @override
+  String get emailAlreadyExists =>
+      'Für diese E-Mail-Adresse existiert bereits ein Benutzerkonto.';
+
+  @override
+  String get enterEmail => 'Bitte gib deine E-Mail-Adresse ein.';
+
+  @override
+  String get importOSMTooltip => 'Importiere POIs aus OpenStreetMap';
+
+  @override
+  String get localGuide => 'Local Guide';
+
+  @override
+  String get localGuideDescription =>
+      'Teile deine Lieblingsorte mit der Community.';
+
+  @override
+  String get localGuideDescription2 =>
+      'Local Guides teilen ihre Lieblingsorte mit der Community, erstellen Bewertungen und können mit Fotos und Informationen beitragen.';
+
+  @override
+  String get localGuideCommitment => 'Mein Commitment als Local Guide';
+
+  @override
+  String get localGuideCommitment1 => 'Ich wohne in Basel oder der Region.';
+
+  @override
+  String get localGuideCommitment2 =>
+      'Ich teile meine Erfahrungen regelmässig mit der Community.';
+
+  @override
+  String get localGuideCommitment3 =>
+      'Ich bewerte nur Orte, die ich gut kenne.';
+
+  @override
+  String get localGuideCommitment4 =>
+      'Ich bewerte nur Orte, an denen ich kein kommerzielles Interesse habe.';
+
+  @override
+  String get localGuideCommitment5 =>
+      'Ich veröffentliche korrekte und sachliche Informationen.';
+
+  @override
+  String get localGuideCommitment6 => 'Ich respektiere andere Nutzer.';
+
+  @override
+  String get localGuideCommitment7 =>
+      'Ich veröffentliche keine rechtswidrigen Inhalte.';
+
+  @override
+  String get localGuideCommitment8 =>
+      'Ich erfülle die Bedingungen, um Local Guide zu werden.';
+
+  @override
+  String get localGuideRequirementsNotAccepted =>
+      'Bitte akzeptiere zuerst die Bedingungen für Local Guides.';
+
+  @override
+  String get localGuideRegistrationSuccess => 'Willkommen Local Guide';
+
+  @override
+  String get location => 'Standort';
+
+  @override
+  String get logoutBackToWelcomeTooltip =>
+      'Logout und zum Welcome-Screen zurückkehren';
+
+  @override
+  String get moveLocation => 'Standort anpassen';
+
+  @override
+  String get noGeometryPoints => 'Keine Geometrie gespeichert';
+
+  @override
+  String get note => 'Hinweis';
+
+  @override
+  String get preferences => 'Einstellungen';
+
+  @override
+  String get registerAsLocalGuide => 'Local Guide werden';
+
+  @override
+  String get registerAsLocalGuideTooltip =>
+      'Registriere dich als Local Guide. Local Guides teilen ihre Lieblingsorte mit der Community, erstellen Bewertungen und können Fotos und Informationen beitragen.';
+
+  @override
+  String get registerAsUser => 'Benutzerkonto erstellen';
+
+  @override
+  String get registerTooltip =>
+      'Registriere dich als User oder Local Guide.\n\nUser können eigene Favoritenlisten erstellen.\n\nLocal Guides teilen zusätzlich ihre Lieblingsorte mit der Community,\n\nerstellen Bewertungen und können Fotos und Informationen beitragen.';
+
+  @override
+  String get selectLanguage => 'Sprache auswählen';
+
+  @override
+  String get toggleMapDesign => 'Kartendesign umschalten';
+
+  @override
+  String get usernameRequired => 'Bitte einen Benutzernamen angeben.';
+
+  @override
+  String get userRegistrationInfo =>
+      'Die Registrierung ermöglicht dir die Erstellung von eigenen Listen';
+
+  @override
+  String get usernameTaken => 'Dieser Benutzername ist bereits vergeben.';
+
+  @override
+  String get authEmailConfirmationSent =>
+      'Falls dein Konto noch nicht bestätigt wurde,\nhaben wir eine neue Bestätigungs-E-Mail angefordert\n\nBitte prüfe auch deinen Spam-Ordner.';
+
+  @override
+  String get authEmailNotValid => 'Bitte gib eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get authResendConfirmationEmail =>
+      'Bestätigungs E-Mail erneut anfordern';
+
+  @override
+  String get authRoleUpdateFailed =>
+      'Die Rolle konnte nicht aktualisiert werden.';
+
+  @override
+  String get resendConfirmationEmail => 'Bestätigungs-E-Mail erneut senden';
+
+  @override
+  String get authUserDeletionFailed =>
+      'Das Konto konnte nicht gelöscht werden.';
+
+  @override
+  String get registerAs => 'Registriere dich als...';
 }
 
 /// The translations for German, as used in Switzerland (`de_CH`).
@@ -1076,4 +1249,176 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
   @override
   String get authWeakPassword =>
       'S Passwort erfüllt d Sicherheitsaforderige nit. Bruuch mindestens 8 Zeiche.';
+
+  @override
+  String get aboutus => 'Über Stadtschreiber';
+
+  @override
+  String get accept => 'Akzeptiere';
+
+  @override
+  String get activateAdminUITooltip => 'Admin-Oberflächi yy- oder usschalte';
+
+  @override
+  String get back => 'Zrugg';
+
+  @override
+  String get backToLogin => 'Zrugg zum Login';
+
+  @override
+  String get backtowelcome => 'Zrugg zum Willkomme-Bildschirm';
+
+  @override
+  String get becomeTester => 'Wird App-Tester';
+
+  @override
+  String get continueAsGuest => 'Als Gascht wytermache';
+
+  @override
+  String get continueAsGuestTooltip =>
+      'Du kasch d App au ohni Registrierig nutze. Gwüssi Funktione wie eigeni Lischte stöön aber numme registrierte Benutzer zur Verfiegig.';
+
+  @override
+  String get deleteUserAlert =>
+      'Dyy Benutzerkonto wird definitiv glöscht.\n\nDas cha me nit rückgängig mache.';
+
+  @override
+  String get deleteUserConfirmation => 'Benutzerkonto definitiv lösche?';
+
+  @override
+  String get editLocation => 'Standort bearbeite';
+
+  @override
+  String get emailAlreadyExists =>
+      'Mit dere E-Mail-Adresse git\'s scho es Benutzerkonto.';
+
+  @override
+  String get enterEmail => 'Bitte gib dyy E-Mail-Adresse yy.';
+
+  @override
+  String get importOSMTooltip => 'POIs us OpenStreetMap importiere';
+
+  @override
+  String get localGuide => 'Local Guide';
+
+  @override
+  String get localGuideDescription =>
+      'Teil dini Lieblingsört mit dr Community.';
+
+  @override
+  String get localGuideDescription2 =>
+      'Local Guides teile ihri Lieblingsört mit dr Community, schryybe Bewertige und chönne mit Föteli und Informatione öppis byytrage.';
+
+  @override
+  String get localGuideCommitment => 'Myy Commitment als Local Guide';
+
+  @override
+  String get localGuideCommitment1 => 'Ich wohn in Basel oder in dr Region.';
+
+  @override
+  String get localGuideCommitment2 =>
+      'Ich teil myyni Erfahrige regelmässig mit dr Community.';
+
+  @override
+  String get localGuideCommitment3 => 'Ich bewärt numme Ört, wo ich guet kenn.';
+
+  @override
+  String get localGuideCommitment4 =>
+      'Ich bewärt numme Ört, wo ich kai kommerziells Interesse dra ha.';
+
+  @override
+  String get localGuideCommitment5 =>
+      'Ich veröffentlich korrekti und sachligi Informatione.';
+
+  @override
+  String get localGuideCommitment6 => 'Ich respektier die andere Benutzer.';
+
+  @override
+  String get localGuideCommitment7 =>
+      'Ich veröffentlich kai rächtswidrige Inhalt.';
+
+  @override
+  String get localGuideCommitment8 =>
+      'Ich erfüll d Bedingige, zum Local Guide z wärde.';
+
+  @override
+  String get localGuideRequirementsNotAccepted =>
+      'Bitte akzeptier zerscht d Bedingige für Local Guides.';
+
+  @override
+  String get localGuideRegistrationSuccess => 'Willkomme bi de Local Guides!';
+
+  @override
+  String get location => 'Standort';
+
+  @override
+  String get logoutBackToWelcomeTooltip =>
+      'Uslogge und zrugg zum Willkomme-Bildschirm';
+
+  @override
+  String get moveLocation => 'Standort aapasse';
+
+  @override
+  String get noGeometryPoints => 'Kai Geometrie gspycheret';
+
+  @override
+  String get note => 'Hyywys';
+
+  @override
+  String get preferences => 'Yystellige';
+
+  @override
+  String get registerAsLocalGuide => 'Local Guide wärde';
+
+  @override
+  String get registerAsLocalGuideTooltip =>
+      'Registrier di als Local Guide. Local Guides teile ihri Lieblingsört mit dr Community, schryybe Bewertige und chönne Föteli und Informatione byytrage.';
+
+  @override
+  String get registerAsUser => 'Benutzerkonto erstelle';
+
+  @override
+  String get registerTooltip =>
+      'Registrier di als Benutzer oder Local Guide.\n\nAls Benutzer kasch eigeni Favoritelischte erstelle.\n\nAls Local Guide kasch zusätzlich dini Lieblingsört mit dr Community teile,\n\nBewertige schryybe und Föteli und Informatione byytrage.';
+
+  @override
+  String get selectLanguage => 'Sprooch uswähle';
+
+  @override
+  String get toggleMapDesign => 'Kartedesign ändere';
+
+  @override
+  String get usernameRequired => 'Bitte gib e Benutzername yy.';
+
+  @override
+  String get userRegistrationInfo =>
+      'Mit dr Registrierig kasch eigeni Lischte erstelle.';
+
+  @override
+  String get usernameTaken => 'Dää Benutzername isch scho vergää.';
+
+  @override
+  String get authEmailConfirmationSent =>
+      'Falls dyy Konto no nit bestätigt isch,\nhämmer e neui Bestätigungs-E-Mail aagforderet.\n\nLueg bitte au in Spam-Ordner.';
+
+  @override
+  String get authEmailNotValid => 'Bitte gib e gültigi E-Mail-Adresse yy.';
+
+  @override
+  String get authResendConfirmationEmail =>
+      'E neui Bestätigungs-E-Mail aafordere';
+
+  @override
+  String get authRoleUpdateFailed =>
+      'Dyy Rolle het nit chönne aktualisiert wärde.';
+
+  @override
+  String get resendConfirmationEmail => 'Bestätigungs-E-Mail nomol schigge';
+
+  @override
+  String get authUserDeletionFailed =>
+      'Dyy Konto het nit chönne glöscht wärde.';
+
+  @override
+  String get registerAs => 'Registrier di als...';
 }

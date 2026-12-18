@@ -14,7 +14,7 @@ class PoiPanelHistoryTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedPoi = ref.watch(selectedPoiProvider);
-    final isEditor = ref.watch(supabaseUserStateProvider.notifier).isEditor();
+    final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
     final isEditModeEnabled =
         ref.watch(appStateProvider).isPoiEditMode && isEditor;
     if (selectedPoi == null) return SizedBox.shrink();

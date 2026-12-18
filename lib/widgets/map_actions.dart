@@ -59,6 +59,7 @@ class _MapActionsState extends ConsumerState<MapActions> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: 6,
             children: [
               // Goto current location
               FloatingActionButton(
@@ -70,7 +71,7 @@ class _MapActionsState extends ConsumerState<MapActions> {
                 child: const Icon(Icons.my_location),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 0),
 
               // Poi List
               FloatingActionButton(
@@ -82,7 +83,7 @@ class _MapActionsState extends ConsumerState<MapActions> {
                 child: Icon(Icons.list_rounded),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 0),
 
               //Clear thumbnails
               FloatingActionButton(
@@ -94,10 +95,10 @@ class _MapActionsState extends ConsumerState<MapActions> {
 
                 child:  Iconify(Mdi.visibility_off_outline, size: 24, color: Theme.of(context).colorScheme.onPrimaryContainer),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 0),
 
               // Goto current location
-              if (ref.read(supabaseUserStateProvider.notifier).isEditor())
+              if (ref.read(supabaseUserStateProvider).isEditor)
                 FloatingActionButton(
                   heroTag: "addPoi",
                   onPressed: widget.onAddPoi,
@@ -105,7 +106,7 @@ class _MapActionsState extends ConsumerState<MapActions> {
                   child: const Icon(Icons.add_location),
                 ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 0),
 
               Row(
                 children: [

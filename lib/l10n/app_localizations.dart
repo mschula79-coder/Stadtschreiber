@@ -1066,6 +1066,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The password does not meet the security requirements. Use at least 8 characters.'**
   String get authWeakPassword;
+
+  /// No description provided for @aboutus.
+  ///
+  /// In en, this message translates to:
+  /// **'About Stadtschreiber'**
+  String get aboutus;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @activateAdminUITooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable/disable Admin UI'**
+  String get activateAdminUITooltip;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to login'**
+  String get backToLogin;
+
+  /// No description provided for @backtowelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the welcome screen'**
+  String get backtowelcome;
+
+  /// No description provided for @becomeTester.
+  ///
+  /// In en, this message translates to:
+  /// **'Become an App Tester'**
+  String get becomeTester;
+
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as Guest'**
+  String get continueAsGuest;
+
+  /// No description provided for @continueAsGuestTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use the app without registering. Some features, such as personal lists, are only available to registered users.'**
+  String get continueAsGuestTooltip;
+
+  /// No description provided for @deleteUserAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be permanently deleted.\n\nThis action cannot be undone.'**
+  String get deleteUserAlert;
+
+  /// No description provided for @deleteUserConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete account?'**
+  String get deleteUserConfirmation;
+
+  /// No description provided for @editLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit location'**
+  String get editLocation;
+
+  /// No description provided for @emailAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email address.'**
+  String get emailAlreadyExists;
+
+  /// No description provided for @enterEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address.'**
+  String get enterEmail;
+
+  /// No description provided for @importOSMTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import POIs from OpenStreetMap'**
+  String get importOSMTooltip;
+
+  /// No description provided for @localGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Guide'**
+  String get localGuide;
+
+  /// No description provided for @localGuideDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your favorite places with the community.'**
+  String get localGuideDescription;
+
+  /// No description provided for @localGuideDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Guides share their favorite places with the community, write reviews, and contribute photos and information.'**
+  String get localGuideDescription2;
+
+  /// No description provided for @localGuideCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'My Commitment as a Local Guide'**
+  String get localGuideCommitment;
+
+  /// No description provided for @localGuideCommitment1.
+  ///
+  /// In en, this message translates to:
+  /// **'I live in Basel or the surrounding region.'**
+  String get localGuideCommitment1;
+
+  /// No description provided for @localGuideCommitment2.
+  ///
+  /// In en, this message translates to:
+  /// **'I regularly share my experiences with the community.'**
+  String get localGuideCommitment2;
+
+  /// No description provided for @localGuideCommitment3.
+  ///
+  /// In en, this message translates to:
+  /// **'I only review places I know well.'**
+  String get localGuideCommitment3;
+
+  /// No description provided for @localGuideCommitment4.
+  ///
+  /// In en, this message translates to:
+  /// **'I only review places in which I have no commercial interest.'**
+  String get localGuideCommitment4;
+
+  /// No description provided for @localGuideCommitment5.
+  ///
+  /// In en, this message translates to:
+  /// **'I publish accurate and factual information.'**
+  String get localGuideCommitment5;
+
+  /// No description provided for @localGuideCommitment6.
+  ///
+  /// In en, this message translates to:
+  /// **'I respect other users.'**
+  String get localGuideCommitment6;
+
+  /// No description provided for @localGuideCommitment7.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not publish illegal content.'**
+  String get localGuideCommitment7;
+
+  /// No description provided for @localGuideCommitment8.
+  ///
+  /// In en, this message translates to:
+  /// **'I meet the requirements to become a Local Guide.'**
+  String get localGuideCommitment8;
+
+  /// No description provided for @localGuideRequirementsNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the Local Guide requirements first.'**
+  String get localGuideRequirementsNotAccepted;
+
+  /// No description provided for @localGuideRegistrationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, Local Guide!'**
+  String get localGuideRegistrationSuccess;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @logoutBackToWelcomeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out and return to the welcome screen'**
+  String get logoutBackToWelcomeTooltip;
+
+  /// No description provided for @moveLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust location'**
+  String get moveLocation;
+
+  /// No description provided for @noGeometryPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'No geometry saved'**
+  String get noGeometryPoints;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get note;
+
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get preferences;
+
+  /// No description provided for @registerAsLocalGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a Local Guide'**
+  String get registerAsLocalGuide;
+
+  /// No description provided for @registerAsLocalGuideTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as a Local Guide. Local Guides share their favorite places with the community, write reviews, and contribute photos and information.'**
+  String get registerAsLocalGuideTooltip;
+
+  /// No description provided for @registerAsUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a User Account'**
+  String get registerAsUser;
+
+  /// No description provided for @registerTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as a User or Local Guide.\n\nUsers can create their own favorites lists.\n\nLocal Guides also share their favorite places with the community,\n\nwrite reviews, and contribute photos and information.'**
+  String get registerTooltip;
+
+  /// No description provided for @selectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select language'**
+  String get selectLanguage;
+
+  /// No description provided for @toggleMapDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Change map style'**
+  String get toggleMapDesign;
+
+  /// No description provided for @usernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a username.'**
+  String get usernameRequired;
+
+  /// No description provided for @userRegistrationInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration allows you to create your own lists.'**
+  String get userRegistrationInfo;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is already taken.'**
+  String get usernameTaken;
+
+  /// No description provided for @authEmailConfirmationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If your account has not yet been confirmed,\nwe have requested a new confirmation email.\n\nPlease also check your spam folder.'**
+  String get authEmailConfirmationSent;
+
+  /// No description provided for @authEmailNotValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get authEmailNotValid;
+
+  /// No description provided for @authResendConfirmationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Request another confirmation email'**
+  String get authResendConfirmationEmail;
+
+  /// No description provided for @authRoleUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role could not be updated.'**
+  String get authRoleUpdateFailed;
+
+  /// No description provided for @resendConfirmationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend confirmation email'**
+  String get resendConfirmationEmail;
+
+  /// No description provided for @authUserDeletionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be deleted.'**
+  String get authUserDeletionFailed;
+
+  /// No description provided for @registerAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as...'**
+  String get registerAs;
 }
 
 class _AppLocalizationsDelegate

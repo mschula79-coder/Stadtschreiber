@@ -10,8 +10,12 @@ import 'package:stadtschreiber/l10n/app_localizations.dart';
 import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/riverpod_logger.dart';
 import 'package:stadtschreiber/screens/password_reset_screen.dart';
+import 'package:stadtschreiber/screens/register_screen.dart';
+import 'package:stadtschreiber/screens/welcome_screen.dart';
+import 'package:stadtschreiber/screens/login_screen.dart';
 import 'package:stadtschreiber/widgets/app_root.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:stadtschreiber/screens/startup_screen.dart';
 
 const supportedLocales = [
   Locale('de', 'DE'),
@@ -31,6 +35,18 @@ Future<void> main() async {
     url: 'https://ymniruxxduyewqvyjrve.supabase.co',
     publishableKey: 'sb_publishable_UoTQd39QJPhglwwJ-QQhHg_83s3h-Lo',
   );
+
+  final code = Uri.base.queryParameters['code'];
+
+  if (code != null) {
+    try {
+      await Supabase.instance.client.auth.exchangeCodeForSession(code);
+
+      debugPrint('PKCE session created');
+    } catch (e) {
+      debugPrint('PKCE error: $e');
+    }
+  }
 
   runApp(ProviderScope(observers: [RiverpodLogger()], child: const MyApp()));
 }
@@ -65,28 +81,37 @@ class _MyAppState extends ConsumerState<MyApp> {
   }
 
   void _handleAuthStateChange(AuthState authState) {
-    if (authState.event != AuthChangeEvent.passwordRecovery) {
-      return;
-    }
-
-    if (_recoveryNavigationScheduled) {
-      return;
-    }
-
-    _recoveryNavigationScheduled = true;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final navigator = rootNavigatorKey.currentState;
-
-      if (navigator == null) {
-        _recoveryNavigationScheduled = false;
+    if (authState.event == AuthChangeEvent.passwordRecovery) {
+      if (_recoveryNavigationScheduled) {
         return;
       }
 
-      navigator.pushNamedAndRemoveUntil('/reset-password', (route) => false);
+      _recoveryNavigationScheduled = true;
 
-      _recoveryNavigationScheduled = false;
-    });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final navigator = rootNavigatorKey.currentState;
+
+        if (navigator == null) {
+          _recoveryNavigationScheduled = false;
+          return;
+        }
+
+        navigator.pushNamedAndRemoveUntil('/reset-password', (route) => false);
+
+        _recoveryNavigationScheduled = false;
+      });
+
+      return;
+    }
+
+    if (authState.event == AuthChangeEvent.signedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        rootNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+          '/map',
+          (route) => false,
+        );
+      });
+    }
   }
 
   @override
@@ -121,10 +146,13 @@ class _MyAppState extends ConsumerState<MyApp> {
       supportedLocales: supportedLocales,
       home: _initialPasswordRecovery
           ? const ResetPasswordScreen()
-          : const AppRoot(),
+          : const StartupScreen(),
       routes: {
         '/map': (_) => const AppRoot(),
         '/reset-password': (_) => const ResetPasswordScreen(),
+        '/register': (_) => const RegisterScreen(),
+        '/welcome': (_) => const WelcomeScreen(),
+        '/login': (_) => const LoginScreen(),
       },
     );
   }

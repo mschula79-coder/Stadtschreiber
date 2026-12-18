@@ -34,7 +34,7 @@ class PoiPanelInfoTab extends ConsumerWidget {
     final countryCode = ref.watch(localeProvider).countryCode;
 
     final selectedPoi = ref.watch(selectedPoiProvider);
-    final isEditor = ref.watch(supabaseUserStateProvider.notifier).isEditor();
+    final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
     final isEditModeEnabled =
         ref.watch(appStateProvider).isPoiEditMode && isEditor;
 

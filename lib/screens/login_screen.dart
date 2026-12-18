@@ -9,7 +9,6 @@ import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/_icon_getter.dart';
 import 'package:stadtschreiber/widgets/auth_error_message.dart';
 import 'package:stadtschreiber/widgets/modal_about.dart';
-import 'package:stadtschreiber/widgets/modal_message_box.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,7 +26,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       'https://pub-a3b6ec9e27e54bfa8694c78d3794399e.r2.dev/blick_von_dreirosenbruecke_1778771451102.webp';
   bool loading = false;
   String? errorMessage;
-  bool checkEmail = false;
 
   @override
   void initState() {
@@ -257,52 +255,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ElevatedButton(
                                         onPressed: loading
                                             ? null
-                                            : () async {
-                                                if (passwordController.text
-                                                        .trim()
-                                                        .length >=
-                                                    8) {
-                                                  await _askUsernameAndRegister();
-                                                } else {
-                                                  if (!context.mounted) {
-                                                    return;
-                                                  }
-
-                                                  messageBox(
-                                                    context,
-                                                    getText(
-                                                      'passwordTooShort',
-                                                      languageCode:
-                                                          languageCode,
-                                                      countryCode: countryCode,
-                                                    ),
-                                                    '',
-                                                  );
-                                                }
+                                            : () {
+                                                Navigator.pushNamed(
+                                                  context,
+                                                  '/register',
+                                                );
                                               },
-                                        child: Text(
-                                          getText(
-                                            'register',
-                                            languageCode: languageCode,
-                                            countryCode: countryCode,
-                                          ),
-                                        ),
+                                        child: Text(getText(
+                                          'register',
+                                          languageCode: languageCode,
+                                          countryCode: countryCode,
+                                        )),
                                       ),
+                                      
                                     ],
                                   ),
                                 ),
-                                if (checkEmail) ...[
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    getText(
-                                      'checkEmail',
-                                      languageCode: languageCode,
-                                      countryCode: countryCode,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Colors.red),
-                                  ),
-                                ],
+
+                                const SizedBox(height: 16),
+
+                                OutlinedButton(
+                                        onPressed: loading
+                                            ? null
+                                            : () {
+                                                Navigator.pushNamed(
+                                                  context,
+                                                  '/welcome',
+                                                );
+                                              },
+                                        child: Text(getText(
+                                          'backtowelcome',
+                                          languageCode: languageCode,
+                                          countryCode: countryCode,
+                                        )),
+                                      ),
+
                                 const SizedBox(height: 40),
                                 Text(
                                   getText(
@@ -332,7 +319,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         ).colorScheme.onPrimary,
                                       ),
                                       onPressed: () {
-                                        AboutModal.open(context, baseUrl: aboutUrl, imageCount: aboutImageCount);
+                                        AboutModal.open(
+                                          context,
+                                          baseUrl: aboutUrl,
+                                          imageCount: aboutImageCount,
+                                        );
                                       },
                                       child: Text(
                                         getText(
@@ -353,7 +344,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         ).colorScheme.onPrimary,
                                       ),
                                       onPressed: () {
-                                        AboutModal.open(context, baseUrl: becomeTesterUrl, imageCount: becomeTesterImageCount);
+                                        AboutModal.open(
+                                          context,
+                                          baseUrl: becomeTesterUrl,
+                                          imageCount: becomeTesterImageCount,
+                                        );
                                       },
                                       child: Text(
                                         getText(
@@ -439,134 +434,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     await prefs.setString('last_email', email);
   }
 
-  Future<void> _askUsernameAndRegister() async {
-    final usernameController = TextEditingController();
-
-    final username = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(dialogContext)!.chooseUserName),
-          content: TextField(
-            controller: usernameController,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(dialogContext)!.userName,
-              border: const OutlineInputBorder(),
-            ),
-            onSubmitted: (value) {
-              Navigator.of(dialogContext).pop(value.trim());
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
-              child: Text(AppLocalizations.of(dialogContext)!.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(usernameController.text.trim());
-              },
-              child: Text(AppLocalizations.of(dialogContext)!.goOn),
-            ),
-          ],
-        );
-      },
-    );
-
-    usernameController.dispose();
-
-    if (username == null || username.trim().isEmpty) {
-      return;
-    }
-
-    await _register(username.trim());
-  }
-
-  Future<void> _register(String username) async {
-    if (!mounted) {
-      return;
-    }
-    final languageCode = ref.watch(localeProvider).languageCode;
-    final countryCode = ref.watch(localeProvider).countryCode;
-
-    final email = emailController.text.trim();
-
-    final password = passwordController.text.trim();
-
-    final normalizedUsername = username.trim();
-
-    setState(() {
-      loading = true;
-      errorMessage = null;
-      checkEmail = false;
-    });
-
-    try {
-      final response = await Supabase.instance.client.auth.signUp(
-        email: email,
-        password: password,
-        emailRedirectTo: 'stadtschreiber://auth-callback',
-        data: <String, dynamic>{'username': normalizedUsername},
-      );
-
-      final registeredUser = response.user;
-
-      if (registeredUser == null) {
-        throw const AuthException('registration_failed');
-      }
-
-      final storedUsername = registeredUser.userMetadata?['username']
-          ?.toString()
-          .trim();
-
-      if (storedUsername != normalizedUsername) {
-        await Supabase.instance.client.auth.updateUser(
-          UserAttributes(
-            data: <String, dynamic>{'username': normalizedUsername},
-          ),
-        );
-      }
-
-      final prefs = await SharedPreferences.getInstance();
-
-      await prefs.setString('last_email', email);
-
-      await prefs.remove('pending_username');
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        errorMessage = null;
-        checkEmail = true;
-      });
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        errorMessage = getAuthErrorMessage(
-          error,
-          languageCode,
-          countryCode ?? '',
-          operation: AuthOperation.registration,
-        );
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          loading = false;
-        });
-      }
-    }
-  }
-
   Future<bool> _authAction(
     Future<void> Function() action, {
     required AuthOperation operation,
@@ -580,7 +447,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       loading = true;
       errorMessage = null;
-      checkEmail = false;
     });
 
     try {

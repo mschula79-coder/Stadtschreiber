@@ -102,8 +102,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
     });
 
     final isAdmin = ref
-        .watch(supabaseUserStateProvider)
-        .isAdmin;
+        .watch(supabaseUserStateProvider).isAdmin;
 
     final correctedCamera = ref.watch(
       cameraPositionPanelCorrectedProvider,

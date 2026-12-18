@@ -135,7 +135,7 @@ class MapScreenState extends ConsumerState<MapScreen> {
     final bool isDraggingPoi = dragPoiState.dragPoi != null;
 
     final user = ref.watch(supabaseUserStateProvider);
-
+  
     final isPoiGeomEditMode = appState.isPoiGeomEditMode;
     final isAdminViewEnabled = appState.isAdminViewEnabled;
     final isPoiEditMode = appState.isPoiEditMode;
@@ -486,8 +486,8 @@ class MapScreenState extends ConsumerState<MapScreen> {
                 ref.read(visiblePoisProvider.notifier).clear();
               },
 
-              isAdmin: user.isAdmin,
-              isEditor: ref.read(supabaseUserStateProvider.notifier).isEditor(),
+              isAdmin: ref.read(supabaseUserStateProvider).isAdmin,
+              isEditor: ref.read(supabaseUserStateProvider).isEditor,
               isAdminViewEnabled: isAdminViewEnabled,
             ),
           ),

@@ -35,7 +35,7 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditor = ref.watch(supabaseUserStateProvider.notifier).isEditor();
+    final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
     final favorites = ref.watch(userFavoritesProvider).value ?? [];
 
     final isFavorite = favorites.any((f) => f.poiID == widget.selectedPoi.id);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconify_flutter/iconify_flutter.dart';
+import 'package:iconify_flutter/icons/mdi.dart';
 import 'package:stadtschreiber/main.dart';
 import 'package:stadtschreiber/provider/app_state_provider.dart';
 import 'package:stadtschreiber/provider/locale_provider.dart';
@@ -26,11 +28,12 @@ class UserActionsBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appUser = ref.watch(supabaseUserStateProvider);
 
-    final isAdmin = appUser.isAdmin;
-
     final isAdminViewEnabled = ref.watch(
       appStateProvider.select((state) => state.isAdminViewEnabled),
     );
+
+    final languageCode = ref.watch(localeProvider).languageCode;
+    final countryCode = ref.watch(localeProvider).countryCode;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -41,50 +44,151 @@ class UserActionsBar extends ConsumerWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        spacing: 8,
         children: [
-          FloatingActionButton(
-            heroTag: 'Logout',
-            mini: true,
-            onPressed: () async {
-              onClose();
+          // Guest: return to welcome screen, register as local guide, language, changeStyle
+          // User: logout, register as local guide, language, settings, changeStyle
+          // LocalGuide, Editor: logout, language, settings, changeStyle
+          // > Admin: logout, language, settings, adminUI, changeStyle
+          // Logout button
 
-              await Supabase.instance.client.auth.signOut();
+          appUser.isUser
+              ? FloatingActionButton(
+                  heroTag: 'Logout',
+                  tooltip: getText(
+                    'logoutBackToWelcomeTooltip',
+                    languageCode: languageCode,
+                    countryCode: countryCode,
+                  ),
+                  mini: true,
+                  onPressed: () async {
+                    onClose();
 
-              if (!context.mounted) {
-                return;
-              }
+                    final navigator = Navigator.of(context);
 
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/login',
-                (_) => false,
-              );
-            },
-            child: const Icon(Icons.logout),
-          ),
-          const SizedBox(width: 4),
-          const _LanguageMenuButton(),
-          const SizedBox(width: 4),
-          FloatingActionButton(
-            heroTag: 'Einstellungen',
-            mini: true,
-            onPressed: () {
-              onClose();
+                    navigator.pushNamedAndRemoveUntil('/welcome', (_) => false);
 
-              showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (sheetContext) {
-                  return const _SettingsSheet();
-                },
-              );
-            },
-            child: const Icon(Icons.settings),
-          ),
-          if (isAdmin) ...[
-            const SizedBox(width: 4),
+                    await Supabase.instance.client.auth.signOut();
+                  },
+                  child: const Icon(Icons.logout),
+                )
+              : FloatingActionButton(
+                  heroTag: 'back-to-welcome-screen',
+                  tooltip: getText(
+                    'backtowelcome',
+                    languageCode: languageCode,
+                    countryCode: countryCode,
+                  ),
+                  mini: true,
+                  onPressed: () async {
+                    onClose();
+
+                    if (!context.mounted) {
+                      return;
+                    }
+
+                    Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      '/welcome',
+                      (_) => false,
+                    );
+                  },
+                  child: const Icon(Icons.logout),
+                ),
+
+          if (appUser.isGuest)
             FloatingActionButton(
-              heroTag: 'Admin UI',
+              heroTag: 'register-user-or-local-guide',
+              mini: true,
+              tooltip: getText(
+                'registerTooltip',
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
+              onPressed: () async {
+                onClose();
+
+                if (!context.mounted) {
+                  return;
+                }
+
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/register',
+                  (_) => false,
+                );
+              },
+              child: Iconify(
+                Mdi.register_outline,
+                size: 24,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
+            ),
+          if (appUser.isUser && !appUser.isLocalGuide)
+            FloatingActionButton(
+              heroTag: 'register-as-local-guide',
+              mini: true,
+              tooltip: getText(
+                'registerTooltip',
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
+
+              onPressed: () async {
+                onClose();
+
+                if (!context.mounted) {
+                  return;
+                }
+
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/register',
+                  (_) => false,
+                );
+              },
+              child: Iconify(
+                Mdi.register_outline,
+                size: 24,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
+            ),
+
+          // Language menu button
+          const _LanguageMenuButton(),
+
+          // Settings button
+          if (appUser.isUser)
+            FloatingActionButton(
+              heroTag: 'Einstellungen',
+              tooltip: getText(
+                'preferences',
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
+              mini: true,
+              onPressed: () {
+                onClose();
+
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (sheetContext) {
+                    return const _SettingsSheet();
+                  },
+                );
+              },
+              child: const Icon(Icons.settings),
+            ),
+
+          if (appUser.isAdmin)
+            FloatingActionButton(
+              heroTag: 'admin-ui-toggle',
+              tooltip: getText(
+                'activateAdminUITooltip',
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
               mini: true,
               onPressed: () {
                 ref
@@ -97,18 +201,27 @@ class UserActionsBar extends ConsumerWidget {
                     : Icons.admin_panel_settings_outlined,
               ),
             ),
-          ],
-          const SizedBox(width: 4),
+
+          // Change style button
           FloatingActionButton(
-            heroTag: 'changeStyle',
+            heroTag: 'kartendesign-toggle',
+            tooltip: getText(
+              'toggleMapDesign',
+              languageCode: languageCode,
+              countryCode: countryCode,
+            ),
             mini: true,
             onPressed: onChangeStyle,
             child: const Icon(Icons.color_lens_outlined),
           ),
-          if (isAdmin) ...[
-            const SizedBox(width: 4),
+          if (appUser.isAdmin)
             FloatingActionButton(
-              heroTag: 'OSM_import',
+              heroTag: 'import-pois-from-openstreetmap',
+              tooltip: getText(
+                'importOSMTooltip',
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
               mini: true,
               onPressed: () {
                 Navigator.of(context).push(
@@ -121,7 +234,6 @@ class UserActionsBar extends ConsumerWidget {
               },
               child: const Icon(Icons.cloud_upload),
             ),
-          ],
         ],
       ),
     );
@@ -134,11 +246,17 @@ class _LanguageMenuButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentLocale = ref.watch(localeProvider);
-
+    final languageCode = currentLocale.languageCode;
+    final countryCode = currentLocale.countryCode;
     return Builder(
       builder: (buttonContext) {
         return FloatingActionButton(
-          heroTag: 'Sprache',
+          heroTag: 'language-selection',
+          tooltip: getText(
+            'selectLanguage',
+            languageCode: languageCode,
+            countryCode: countryCode,
+          ),
           mini: true,
           onPressed: () async {
             final buttonRenderBox =
@@ -378,7 +496,7 @@ class _SettingsSheet extends ConsumerWidget {
                   if (changed) {
                     await ref
                         .read(supabaseUserStateProvider.notifier)
-                        .loadProfile(userAuth.id);
+                        .loadProfile();
                   }
                 },
                 icon: const Icon(Icons.person),
@@ -411,7 +529,7 @@ class _SettingsSheet extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              // TODO übersetzung
+
               ElevatedButton.icon(
                 onPressed: () async {
                   final confirmed = await showDialog<bool>(
@@ -424,13 +542,21 @@ class _SettingsSheet extends ConsumerWidget {
                           size: 48,
                           color: Theme.of(dialogContext).colorScheme.error,
                         ),
-                        title: const Text(
-                          'Konto endgültig löschen?',
+                        title: Text(
+                          getText(
+                            'deleteUserConfirmation',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
                           textAlign: TextAlign.center,
                         ),
-                        content: const Text(
-                          'Dein Benutzerkonto wird endgültig gelöscht. '
-                          'Dieser Vorgang kann nicht rückgängig gemacht werden.',
+                        content: Text(
+                          getText(
+                            'deleteUserAlert',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
+
                           textAlign: TextAlign.center,
                         ),
                         actions: [
@@ -438,7 +564,13 @@ class _SettingsSheet extends ConsumerWidget {
                             onPressed: () {
                               Navigator.of(dialogContext).pop(false);
                             },
-                            child: const Text('Abbrechen'),
+                            child: Text(
+                              getText(
+                                'cancel',
+                                languageCode: languageCode,
+                                countryCode: countryCode,
+                              ),
+                            ),
                           ),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
@@ -453,7 +585,13 @@ class _SettingsSheet extends ConsumerWidget {
                               Navigator.of(dialogContext).pop(true);
                             },
                             icon: const Icon(Icons.delete_forever),
-                            label: const Text('Konto löschen'),
+                            label: Text(
+                              getText(
+                                'deleteUser',
+                                languageCode: languageCode,
+                                countryCode: countryCode,
+                              ),
+                            ),
                           ),
                         ],
                       );
@@ -471,8 +609,12 @@ class _SettingsSheet extends ConsumerWidget {
                     var session = supabase.auth.currentSession;
 
                     if (session == null) {
-                      throw const AuthException(
-                        'Keine aktive Anmeldung vorhanden.',
+                      throw AuthException(
+                        getText(
+                          'authInvalidLogin',
+                          languageCode: languageCode,
+                          countryCode: countryCode,
+                        ),
                       );
                     }
 
@@ -484,9 +626,12 @@ class _SettingsSheet extends ConsumerWidget {
                     }
 
                     if (session == null) {
-                      throw const AuthException(
-                        'Die Anmeldung ist abgelaufen. '
-                        'Bitte melde dich erneut an.',
+                      throw AuthException(
+                        getText(
+                          'authInvalidLogin',
+                          languageCode: languageCode,
+                          countryCode: countryCode,
+                        ),
                       );
                     }
 
@@ -499,7 +644,7 @@ class _SettingsSheet extends ConsumerWidget {
 
                     if (response.status < 200 || response.status >= 300) {
                       throw StateError(
-                        'Das Konto konnte nicht gelöscht werden. '
+                        '${getText('authUserDeletionFailed', languageCode: languageCode, countryCode: countryCode)}'
                         'Status: ${response.status}, '
                         'Antwort: ${response.data}',
                       );
@@ -511,9 +656,11 @@ class _SettingsSheet extends ConsumerWidget {
                       return;
                     }
 
-                    Navigator.of(
+                    Navigator.pushNamedAndRemoveUntil(
                       context,
-                    ).pushNamedAndRemoveUntil('/', (route) => false);
+                      '/welcome',
+                      (_) => false,
+                    );
                   } on FunctionException catch (error) {
                     if (!context.mounted) {
                       return;
@@ -522,7 +669,7 @@ class _SettingsSheet extends ConsumerWidget {
                     messenger.showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Das Konto konnte nicht gelöscht werden: '
+                          '${getText('authUserDeletionFailed', languageCode: languageCode, countryCode: countryCode)}'
                           '${error.details ?? error.reasonPhrase ?? error.status}',
                         ),
                       ),
@@ -543,7 +690,7 @@ class _SettingsSheet extends ConsumerWidget {
                     messenger.showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Das Konto konnte nicht gelöscht werden: $error',
+                          '${getText('authUserDeletionFailed', languageCode: languageCode, countryCode: countryCode)} $error',
                         ),
                       ),
                     );
@@ -704,7 +851,11 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
 
     if (firstPassword.length < 8) {
       setState(() {
-        error = 'Das neue Passwort muss mindestens 8 Zeichen enthalten.';
+        error = getText(
+          'authPasswordUpdateStatus422',
+          languageCode: languageCode,
+          countryCode: countryCode,
+        );
       });
 
       return;
