@@ -35,8 +35,9 @@ class PoiPanelInfoTab extends ConsumerWidget {
 
     final selectedPoi = ref.watch(selectedPoiProvider);
     final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
+    final isLocalGuide = ref.watch(supabaseUserStateProvider).isLocalGuide;
     final isEditModeEnabled =
-        ref.watch(appStateProvider).isPoiEditMode && isEditor;
+        ref.watch(appStateProvider).isPoiEditMode && isLocalGuide;
 
     if (selectedPoi == null) return SizedBox.shrink();
 
@@ -543,7 +544,7 @@ class PoiPanelInfoTab extends ConsumerWidget {
                   alignLabelWithHint: true,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   isDense: true,
-                  contentPadding: isEditModeEnabled
+                  contentPadding: isEditModeEnabled && isEditor
                       ? const EdgeInsets.fromLTRB(0, 8, 35, 5)
                       : const EdgeInsets.fromLTRB(0, 8, 0, 5),
                 ),
@@ -552,7 +553,7 @@ class PoiPanelInfoTab extends ConsumerWidget {
                   '${location.lon.toStringAsFixed(6)}',
                 ),
               ),
-              if (isEditModeEnabled)
+              if (isEditModeEnabled && isEditor)
                 Positioned(
                   right: 0,
                   top: 5,

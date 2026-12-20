@@ -49,11 +49,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     final String aboutUrl =
         'https://pub-f79c7b584e8a408282353176df4c42e6.r2.dev';
-    final int aboutImageCount = 14;
 
     final String becomeTesterUrl =
         'https://pub-5aa263be2c474862888d4d2e780421b7.r2.dev';
-    final int becomeTesterImageCount = 7;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -322,7 +320,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         AboutModal.open(
                                           context,
                                           baseUrl: aboutUrl,
-                                          imageCount: aboutImageCount,
                                         );
                                       },
                                       child: Text(
@@ -347,7 +344,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         AboutModal.open(
                                           context,
                                           baseUrl: becomeTesterUrl,
-                                          imageCount: becomeTesterImageCount,
                                         );
                                       },
                                       child: Text(

@@ -35,7 +35,7 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
+    final isLocalGuide = ref.watch(supabaseUserStateProvider).isLocalGuide;
     final favorites = ref.watch(userFavoritesProvider).value ?? [];
 
     final isFavorite = favorites.any((f) => f.poiID == widget.selectedPoi.id);
@@ -94,48 +94,48 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                         ),
                       ),
                       SizedBox(width: 5),
-                      isFavorite
-                          ? IconButton(
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              icon: 
-                              Iconify(
-                                  Mdi.bookmark,
-                                  color: Colors.amber,
-                                  size: 24,
-                                ),
-                              onPressed: () {
-                                /*                               setState(() => panelHeight = 460);
+                      isLocalGuide
+                          ? isFavorite
+                                ? IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    icon: Iconify(
+                                      Mdi.bookmark,
+                                      color: Colors.amber,
+                                      size: 24,
+                                    ),
+                                    onPressed: () {
+                                      /*                               setState(() => panelHeight = 460);
  */
-                                showDialog(
-                                  context: context,
-                                  builder: (_) => PoiFavoriteEditModal(
-                                    pois: [widget.selectedPoi],
-                                  ),
-                                );
-                              },
-                            )
-                          : IconButton(
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              icon: Iconify(
-                                Mdi.bookmark_outline,
-                                color: Colors.grey.shade400,
-                              ),
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (_) => PoiFavoriteEditModal(
-                                    pois: [widget.selectedPoi],
-                                  ),
-                                );
-                              },
-                            ),
-
+                                      showDialog(
+                                        context: context,
+                                        builder: (_) => PoiFavoriteEditModal(
+                                          pois: [widget.selectedPoi],
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    icon: Iconify(
+                                      Mdi.bookmark_outline,
+                                      color: Colors.grey.shade400,
+                                    ),
+                                    onPressed: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (_) => PoiFavoriteEditModal(
+                                          pois: [widget.selectedPoi],
+                                        ),
+                                      );
+                                    },
+                                  )
+                          : SizedBox.shrink(),
                       SizedBox(width: 5),
-                      isEditor
+                      isLocalGuide
                           ? Padding(
                               padding: EdgeInsetsGeometry.only(
                                 left: 0,

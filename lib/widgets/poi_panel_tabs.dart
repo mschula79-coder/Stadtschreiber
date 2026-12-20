@@ -44,30 +44,6 @@ class _PoiPanelTabsState extends ConsumerState<PoiPanelTabs> {
     final selectedPoi = ref.watch(selectedPoiProvider);
     if (selectedPoi == null) return const SizedBox.shrink();
 
-    /* 
-    if (!_listenerRegistered) {
-      _listenerRegistered = true;
-
-      // 1. Listener registrieren
-      _sub = ref.listenManual<PointOfInterest?>(selectedPoiProvider, (
-        prev,
-        next,
-      ) {
-        
-      });
-
-      // 2. Initialen Wert manuell setzen
-      final current = ref.read(selectedPoiProvider);
-      if (current != null) {
-        nameController.text = current.name;
-        featuredImageUrlController.text = current.featuredImageUrl ?? '';
-        descriptionController.text = current.description ?? '';
-        DebugService.log(
-          'Initial values set in PoiPanelTabs Name: ${current.name}',
-        );
-      }
-    } */
-
     final tabs = [
       const Tab(
         icon: Tooltip(message: "Info", child: Icon(Icons.info_outline)),

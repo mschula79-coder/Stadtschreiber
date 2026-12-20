@@ -25,10 +25,10 @@ class PoiPanelArticlesTab extends ConsumerWidget {
 
     final selectedPoi = ref.watch(selectedPoiProvider);
 
-    final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
+    final isLocalGuide = ref.watch(supabaseUserStateProvider).isLocalGuide;
 
     final isEditModeEnabled =
-        ref.watch(appStateProvider).isPoiEditMode && isEditor;
+        ref.watch(appStateProvider).isPoiEditMode && isLocalGuide;
 
     if (selectedPoi == null) {
       return const SizedBox.shrink();
@@ -125,6 +125,7 @@ class PoiPanelArticlesTab extends ConsumerWidget {
                 return checkedEntry;
               },
               onDelete: (entry) async {
+                // TODO Löschvormerkung
                 final updated = List<ArticleEntry>.from(articles);
 
                 final index = _findArticleIndex(updated, entry);

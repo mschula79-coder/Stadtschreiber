@@ -7,6 +7,7 @@ import 'package:stadtschreiber/provider/categories_provider.dart';
 import 'package:stadtschreiber/provider/poi_ratings_provider.dart';
 import 'package:stadtschreiber/provider/poi_ratings_stats_provider.dart';
 import 'package:stadtschreiber/provider/selected_poi_provider.dart';
+import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/widgets/poi_rating_editor_dialog.dart';
 import 'package:stadtschreiber/widgets/poi_rating_list.dart';
 
@@ -87,7 +88,9 @@ class CategoryRatingsSection extends ConsumerWidget {
                   criteria: entry.criteria,
                   poi: poi,
                   onTap: () {
-                    _openRatingEditor(poi, entry.criteria, ref, context);
+                    if (ref.watch(supabaseUserStateProvider).isLocalGuide) {
+                      _openRatingEditor(poi, entry.criteria, ref, context);
+                    }
                   },
                 );
               })

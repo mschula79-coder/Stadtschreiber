@@ -396,7 +396,11 @@ class _SettingsSheet extends ConsumerWidget {
         ? 'Admin'
         : user.isEditor
         ? 'Editor'
-        : getText('user', languageCode: languageCode, countryCode: countryCode);
+        : user.isLocalGuide
+        ? 'Local Guide'
+        : user.isUser
+        ? getText('user', languageCode: languageCode, countryCode: countryCode)
+        : getText('guest', languageCode: languageCode, countryCode: countryCode);
 
     return SafeArea(
       child: Padding(

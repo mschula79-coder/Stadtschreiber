@@ -11,9 +11,6 @@ class MapActions extends ConsumerStatefulWidget {
   final VoidCallback onLocateMe;
   final VoidCallback onRemoveThumbnails;
   final VoidCallback onAddPoi;
-  final bool isAdmin;
-  final bool isEditor;
-  final bool isAdminViewEnabled;
 
   const MapActions({
     super.key,
@@ -21,9 +18,6 @@ class MapActions extends ConsumerStatefulWidget {
     required this.onLocateMe,
     required this.onAddPoi,
     required this.onRemoveThumbnails,
-    required this.isAdmin,
-    required this.isEditor,
-    required this.isAdminViewEnabled,
   });
 
   @override
@@ -35,6 +29,7 @@ class _MapActionsState extends ConsumerState<MapActions> {
 
   @override
   Widget build(BuildContext context) {
+    final isLocalGuide = ref.watch(supabaseUserStateProvider).isLocalGuide;
 
     return Stack(
       children: [
@@ -93,12 +88,16 @@ class _MapActionsState extends ConsumerState<MapActions> {
                 },
                 mini: true,
 
-                child:  Iconify(Mdi.visibility_off_outline, size: 24, color: Theme.of(context).colorScheme.onPrimaryContainer),
+                child: Iconify(
+                  Mdi.visibility_off_outline,
+                  size: 24,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
               ),
               const SizedBox(height: 0),
 
               // Goto current location
-              if (ref.read(supabaseUserStateProvider).isEditor)
+              if (isLocalGuide)
                 FloatingActionButton(
                   heroTag: "addPoi",
                   onPressed: widget.onAddPoi,

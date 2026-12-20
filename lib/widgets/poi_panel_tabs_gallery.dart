@@ -10,8 +10,6 @@ import 'package:stadtschreiber/widgets/_editable_list.dart';
 import 'package:stadtschreiber/widgets/modal_image_edit.dart';
 import 'package:stadtschreiber/widgets/modal_poi_photo_gallery.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-// TODO Upload Images to Cloudflare 
 class PoiPanelGalleryTab extends ConsumerWidget {
   const PoiPanelGalleryTab({super.key});
 
@@ -21,9 +19,11 @@ class PoiPanelGalleryTab extends ConsumerWidget {
     final user = ref.watch(supabaseUserStateProvider);
     final username = user.username;
     final panelHeight = ref.read(appStateProvider).panelHeight;
+    final isLocalGuide = user.isLocalGuide;
     final isEditor = user.isEditor;
+
     final isEditModeEnabled =
-        ref.watch(appStateProvider).isPoiEditMode && isEditor;
+        ref.watch(appStateProvider).isPoiEditMode && isLocalGuide;
 
     final galleryImages = selectedPoi!.images.toList();
     final imageUrlsNotFeatured = selectedPoi.images
@@ -41,67 +41,10 @@ class PoiPanelGalleryTab extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(10, 15, 10, 5),
         child: Column(
           children: [
-            isEditModeEnabled ? SizedBox(height: 0) : SizedBox.shrink(),
-            // Featured Image-URL
-            /*             isEditModeEnabled
-                ? Stack(
-                    children: [
-                      InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: "Featured Image-URL",
-                          alignLabelWithHint: true,
-                          isDense: true,
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          contentPadding: EdgeInsets.fromLTRB(0, 0, 35, 0),
-                        ),
-                        child: Text(
-                          selectedPoi.featuredImageUrl ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-
-                      // Edit button Image-URL
-                      Positioned(
-                        right: 0,
-                        top: 10,
-                        child: IconButton(
-                          icon: const Icon(Icons.edit),
-                          onPressed: () async {
-                            final newValue = await openEditModal(
-                              context,
-                              fieldName: "Featured Image-URL",
-                              initialValue: selectedPoi.featuredImageUrl ?? '',
-                              maxLines: 1,
-                            );
-                            if (newValue != null) {
-                              ref
-                                  .read(poiRepositoryProvider)
-                                  .updatePoiDataInSupabase(
-                                    id: selectedPoi.id,
-                                    featuredImageUrl: newValue,
-                                  );
-                              ref
-                                  .read(selectedPoiProvider.notifier)
-                                  .setPoi(
-                                    selectedPoi.copyWith(
-                                      featuredImageUrl: newValue,
-                                    ),
-                                  );
-                              //ref.invalidate(visiblePoisProvider);
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  )
-                : SizedBox.shrink(),
-            isEditModeEnabled ? SizedBox(height: 15) : SizedBox.shrink(),
- */
             // Featured image
             if (selectedPoi.featuredImageUrl == null ||
                 selectedPoi.featuredImageUrl!.isEmpty) ...[
-              SizedBox.shrink()
+              SizedBox.shrink(),
             ] else ...[
               GestureDetector(
                 onTap: () => PoiPhotoGalleryModal.open(
@@ -228,7 +171,7 @@ class PoiPanelGalleryTab extends ConsumerWidget {
 
                   return updatedEntry;
                 },
-
+                // TODO Löschvormerkung
                 onDelete: (entry) async {
                   final updated = [...selectedPoi.images]..remove(entry);
                   ref

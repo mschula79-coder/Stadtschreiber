@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:stadtschreiber/utils/image_utils.dart';
 import 'package:vector_math/vector_math_64.dart' as vector;
 
@@ -31,26 +32,14 @@ class PhotoGalleryModal extends StatefulWidget {
       barrierLabel: 'Gallery',
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 200),
-      pageBuilder: (
-        context,
-        animation,
-        secondaryAnimation,
-      ) {
+      pageBuilder: (context, animation, secondaryAnimation) {
         return PhotoGalleryModal(
           imageUrls: List<String>.unmodifiable(imageUrls),
           initialUrl: validInitialUrl,
         );
       },
-      transitionBuilder: (
-        context,
-        animation,
-        secondaryAnimation,
-        child,
-      ) {
-        return FadeTransition(
-          opacity: animation,
-          child: child,
-        );
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(opacity: animation, child: child);
       },
     );
   }
@@ -73,15 +62,11 @@ class _PhotoGalleryModalState extends State<PhotoGalleryModal> {
   void initState() {
     super.initState();
 
-    final initialIndex = widget.imageUrls.indexOf(
-      widget.initialUrl,
-    );
+    final initialIndex = widget.imageUrls.indexOf(widget.initialUrl);
 
     _currentIndex = initialIndex >= 0 ? initialIndex : 0;
 
-    _pageController = PageController(
-      initialPage: _currentIndex,
-    );
+    _pageController = PageController(initialPage: _currentIndex);
 
     _loadImageSize(_currentIndex);
     _preloadNeighbourSizes(_currentIndex);
@@ -202,16 +187,11 @@ class _PhotoGalleryModalState extends State<PhotoGalleryModal> {
     Navigator.of(context).pop();
   }
 
-  Size _calculateGallerySize(
-    Size screenSize,
-    Size? imageSize,
-  ) {
+  Size _calculateGallerySize(Size screenSize, Size? imageSize) {
     final maximumWidth = screenSize.width * 0.9;
     final maximumHeight = screenSize.height * 0.9;
 
-    if (imageSize == null ||
-        imageSize.width <= 0 ||
-        imageSize.height <= 0) {
+    if (imageSize == null || imageSize.width <= 0 || imageSize.height <= 0) {
       return Size(
         maximumWidth.clamp(280.0, 600.0),
         maximumHeight.clamp(280.0, 600.0),
@@ -220,17 +200,12 @@ class _PhotoGalleryModalState extends State<PhotoGalleryModal> {
 
     final widthScale = maximumWidth / imageSize.width;
     final heightScale = maximumHeight / imageSize.height;
-    final scale = widthScale < heightScale
-        ? widthScale
-        : heightScale;
+    final scale = widthScale < heightScale ? widthScale : heightScale;
 
     final calculatedWidth = imageSize.width * scale;
     final calculatedHeight = imageSize.height * scale;
 
-    return Size(
-      calculatedWidth,
-      calculatedHeight,
-    );
+    return Size(calculatedWidth, calculatedHeight);
   }
 
   @override
@@ -239,165 +214,147 @@ class _PhotoGalleryModalState extends State<PhotoGalleryModal> {
     final currentUrl = widget.imageUrls[_currentIndex];
     final currentImageSize = _imageSizes[currentUrl];
 
-    final gallerySize = _calculateGallerySize(
-      screenSize,
-      currentImageSize,
-    );
+    final gallerySize = _calculateGallerySize(screenSize, currentImageSize);
 
     final arrowInset = screenSize.width < 600 ? 0.0 : 8.0;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _close,
-              child: const ColoredBox(
-                color: Color.fromRGBO(0, 0, 0, 0.85),
+    return PointerInterceptor(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _close,
+                child: const ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.85)),
               ),
             ),
-          ),
-          Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              width: gallerySize.width,
-              height: gallerySize.height,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ColoredBox(
-                  color: Colors.black,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: PageView.builder(
-                          controller: _pageController,
-                          itemCount: widget.imageUrls.length,
-                          onPageChanged: (index) {
-                            setState(() {
-                              _currentIndex = index;
-                            });
+            Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                width: gallerySize.width,
+                height: gallerySize.height,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: ColoredBox(
+                    color: Colors.black,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: PageView.builder(
+                            controller: _pageController,
+                            itemCount: widget.imageUrls.length,
+                            onPageChanged: (index) {
+                              setState(() {
+                                _currentIndex = index;
+                              });
 
-                            _loadImageSize(index);
-                            _preloadNeighbourSizes(index);
-                          },
-                          itemBuilder: (context, index) {
-                            final imageUrl = widget.imageUrls[index];
+                              _loadImageSize(index);
+                              _preloadNeighbourSizes(index);
+                            },
+                            itemBuilder: (context, index) {
+                              final imageUrl = widget.imageUrls[index];
 
-                            return _ZoomableImage(
-                              key: ValueKey(imageUrl),
-                              url: imageUrl,
-                            );
-                          },
-                        ),
-                      ),
-                      if (currentImageSize == null &&
-                          !_failedImageSizes.contains(currentUrl))
-                        const Positioned.fill(
-                          child: IgnorePointer(
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                              ),
-                            ),
+                              return _ZoomableImage(
+                                key: ValueKey(imageUrl),
+                                url: imageUrl,
+                              );
+                            },
                           ),
                         ),
-                      if (_failedImageSizes.contains(currentUrl))
-                        const Positioned.fill(
-                          child: ColoredBox(
-                            color: Colors.black,
-                            child: _GalleryImageError(),
-                          ),
-                        ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: IconButton(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).closeButtonTooltip,
-                          onPressed: _close,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.black54,
-                            foregroundColor: Colors.white,
-                          ),
-                          icon: const Icon(
-                            Icons.close,
-                            size: 28,
-                          ),
-                        ),
-                      ),
-                      if (widget.imageUrls.length > 1)
-                        Positioned(
-                          bottom: 12,
-                          left: 0,
-                          right: 0,
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black54,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${_currentIndex + 1} / ${widget.imageUrls.length}',
-                                style: const TextStyle(
+                        if (currentImageSize == null &&
+                            !_failedImageSizes.contains(currentUrl))
+                          const Positioned.fill(
+                            child: IgnorePointer(
+                              child: Center(
+                                child: CircularProgressIndicator(
                                   color: Colors.white,
-                                  fontSize: 14,
                                 ),
                               ),
                             ),
                           ),
+                        if (_failedImageSizes.contains(currentUrl))
+                          const Positioned.fill(
+                            child: ColoredBox(
+                              color: Colors.black,
+                              child: _GalleryImageError(),
+                            ),
+                          ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: IconButton(
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).closeButtonTooltip,
+                            onPressed: _close,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.black54,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.close, size: 28),
+                          ),
                         ),
-                    ],
+                        if (widget.imageUrls.length > 1)
+                          Positioned(
+                            bottom: 12,
+                            left: 0,
+                            right: 0,
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '${_currentIndex + 1} / ${widget.imageUrls.length}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (widget.imageUrls.length > 1)
-            Positioned(
-              left: arrowInset,
-              child: IconButton(
-                tooltip: 'Vorheriges Bild',
-                iconSize: 48,
-                color: _canGoBack
-                    ? Colors.white
-                    : Colors.white30,
-                onPressed: _canGoBack ? _previousImage : null,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.black38,
-                ),
-                icon: const Icon(
-                  Icons.chevron_left,
+            if (widget.imageUrls.length > 1)
+              Positioned(
+                left: arrowInset,
+                child: IconButton(
+                  tooltip: 'Vorheriges Bild',
+                  iconSize: 48,
+                  color: _canGoBack ? Colors.white : Colors.white30,
+                  onPressed: _canGoBack ? _previousImage : null,
+                  style: IconButton.styleFrom(backgroundColor: Colors.black38),
+                  icon: const Icon(Icons.chevron_left),
                 ),
               ),
-            ),
-          if (widget.imageUrls.length > 1)
-            Positioned(
-              right: arrowInset,
-              child: IconButton(
-                tooltip: 'Nächstes Bild',
-                iconSize: 48,
-                color: _canGoForward
-                    ? Colors.white
-                    : Colors.white30,
-                onPressed: _canGoForward ? _nextImage : null,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.black38,
-                ),
-                icon: const Icon(
-                  Icons.chevron_right,
+            if (widget.imageUrls.length > 1)
+              Positioned(
+                right: arrowInset,
+                child: IconButton(
+                  tooltip: 'Nächstes Bild',
+                  iconSize: 48,
+                  color: _canGoForward ? Colors.white : Colors.white30,
+                  onPressed: _canGoForward ? _nextImage : null,
+                  style: IconButton.styleFrom(backgroundColor: Colors.black38),
+                  icon: const Icon(Icons.chevron_right),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -406,18 +363,14 @@ class _PhotoGalleryModalState extends State<PhotoGalleryModal> {
 class _ZoomableImage extends StatefulWidget {
   final String url;
 
-  const _ZoomableImage({
-    super.key,
-    required this.url,
-  });
+  const _ZoomableImage({super.key, required this.url});
 
   @override
   State<_ZoomableImage> createState() => _ZoomableImageState();
 }
 
 class _ZoomableImageState extends State<_ZoomableImage> {
-  final TransformationController _controller =
-      TransformationController();
+  final TransformationController _controller = TransformationController();
 
   TapDownDetails? _doubleTapDetails;
 
@@ -443,18 +396,9 @@ class _ZoomableImageState extends State<_ZoomableImage> {
 
     _controller.value = Matrix4.identity()
       ..translateByVector3(
-        vector.Vector3(
-          -position.dx * 1.5,
-          -position.dy * 1.5,
-          0,
-        ),
+        vector.Vector3(-position.dx * 1.5, -position.dy * 1.5, 0),
       )
-      ..scaleByDouble(
-        2,
-        2,
-        1,
-        1,
-      );
+      ..scaleByDouble(2, 2, 1, 1);
   }
 
   @override
@@ -475,22 +419,16 @@ class _ZoomableImageState extends State<_ZoomableImage> {
             widget.url,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
-            loadingBuilder: (
-              context,
-              child,
-              loadingProgress,
-            ) {
+            loadingBuilder: (context, child, loadingProgress) {
               if (loadingProgress == null) {
                 return child;
               }
 
-              final expectedBytes =
-                  loadingProgress.expectedTotalBytes;
+              final expectedBytes = loadingProgress.expectedTotalBytes;
 
               final progress = expectedBytes == null
                   ? null
-                  : loadingProgress.cumulativeBytesLoaded /
-                      expectedBytes;
+                  : loadingProgress.cumulativeBytesLoaded / expectedBytes;
 
               return Center(
                 child: CircularProgressIndicator(
@@ -499,11 +437,7 @@ class _ZoomableImageState extends State<_ZoomableImage> {
                 ),
               );
             },
-            errorBuilder: (
-              context,
-              error,
-              stackTrace,
-            ) {
+            errorBuilder: (context, error, stackTrace) {
               return const _GalleryImageError();
             },
           ),
@@ -524,18 +458,12 @@ class _GalleryImageError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.broken_image_outlined,
-              color: Colors.white,
-              size: 48,
-            ),
+            Icon(Icons.broken_image_outlined, color: Colors.white, size: 48),
             SizedBox(height: 12),
             Text(
               'Das Bild konnte nicht geladen werden.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-              ),
+              style: TextStyle(color: Colors.white),
             ),
           ],
         ),

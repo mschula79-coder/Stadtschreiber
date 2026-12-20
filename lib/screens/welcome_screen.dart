@@ -7,13 +7,15 @@ import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/_icon_getter.dart';
 import 'package:stadtschreiber/widgets/modal_about.dart';
 import 'package:stadtschreiber/widgets/modal_message_box.dart';
+import 'package:stadtschreiber/widgets/modal_pdf.dart';
 
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   static const String _backgroundImageUrl =
       'https://pub-a3b6ec9e27e54bfa8694c78d3794399e.r2.dev/blick_von_dreirosenbruecke_1778771451102.webp';
-
+  final String dataProtectionUrl =
+      'https://pub-07d3a5f6f40d46e8b8c9e9ea140c0665.r2.dev/datenschutzerklaerung-stadtschreiber-basel_2026-11-24.pdf';
   Future<void> _continueAsGuest(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -58,11 +60,9 @@ class WelcomeScreen extends ConsumerWidget {
 
     final String aboutUrl =
         'https://pub-f79c7b584e8a408282353176df4c42e6.r2.dev';
-    final int aboutImageCount = 14;
 
     final String becomeTesterUrl =
         'https://pub-5aa263be2c474862888d4d2e780421b7.r2.dev';
-    final int becomeTesterImageCount = 7;
 
     return Scaffold(
       body: Stack(
@@ -104,7 +104,7 @@ class WelcomeScreen extends ConsumerWidget {
                       children: [
                         buildLanguageDropdown(context, ref),
 
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 20),
 
                         const Text(
                           'Stadtschreiber Basel',
@@ -115,7 +115,7 @@ class WelcomeScreen extends ConsumerWidget {
                           ),
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 15),
 
                         Text(
                           getText(
@@ -130,7 +130,7 @@ class WelcomeScreen extends ConsumerWidget {
                           ),
                         ),
 
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 15),
 
                         Text(
                           getText(
@@ -141,7 +141,7 @@ class WelcomeScreen extends ConsumerWidget {
                           textAlign: TextAlign.center,
                         ),
 
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 30),
 
                         Row(
                           children: [
@@ -150,11 +150,13 @@ class WelcomeScreen extends ConsumerWidget {
                                 onPressed: () => _openLogin(context),
                                 child: Padding(
                                   padding: const EdgeInsets.all(12),
-                                  child: Text(getText(
-                                    'login',
-                                    languageCode: languageCode,
-                                    countryCode: countryCode,
-                                  )),
+                                  child: Text(
+                                    getText(
+                                      'login',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -196,29 +198,38 @@ class WelcomeScreen extends ConsumerWidget {
                                 onPressed: () => _continueAsGuest(context),
                                 child: Padding(
                                   padding: EdgeInsets.all(12),
-                                  child: Text(getText(
-                                    'continueAsGuest',
-                                    languageCode: languageCode,
-                                    countryCode: countryCode,
-                                  )),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Tooltip(
-                              message:
-                                  getText(
-                                    'continueAsGuestTooltip',
-                                    languageCode: languageCode,
-                                    countryCode: countryCode,
+                                  child: Text(
+                                    getText(
+                                      'continueAsGuest',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
                                   ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Tooltip(
+                              message: getText(
+                                'continueAsGuestTooltip',
+                                languageCode: languageCode,
+                                countryCode: countryCode,
+                              ),
                               child: IconButton(
                                 icon: const Icon(Icons.info_outline),
                                 onPressed: () {
                                   messageBox(
                                     context,
-                                    getText('continueAsGuestTooltip', languageCode: languageCode, countryCode: countryCode),
-                                    getText('note', languageCode: languageCode, countryCode: countryCode),
+                                    getText(
+                                      'continueAsGuestTooltip',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    getText(
+                                      'note',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
                                   );
                                 },
                               ),
@@ -235,25 +246,38 @@ class WelcomeScreen extends ConsumerWidget {
                                 onPressed: () => _openRegister(context),
                                 child: Padding(
                                   padding: EdgeInsets.all(12),
-                                  child: Text(getText(
-                                    'register',
-                                    languageCode: languageCode,
-                                    countryCode: countryCode,
-                                  )),
+                                  child: Text(
+                                    getText(
+                                      'register',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Tooltip(
-                              message:
-                                  getText('userRegistrationInfo', languageCode: languageCode, countryCode: countryCode),
+                              message: getText(
+                                'userRegistrationInfo',
+                                languageCode: languageCode,
+                                countryCode: countryCode,
+                              ),
                               child: IconButton(
                                 icon: const Icon(Icons.info_outline),
                                 onPressed: () {
                                   messageBox(
                                     context,
-                                    getText('userRegistrationInfo', languageCode: languageCode, countryCode: countryCode),
-                                    getText('register', languageCode: languageCode, countryCode: countryCode),
+                                    getText(
+                                      'userRegistrationInfo',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    getText(
+                                      'register',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
                                   );
                                 },
                               ),
@@ -270,21 +294,38 @@ class WelcomeScreen extends ConsumerWidget {
                                 onPressed: () => _openRegister(context),
                                 child: Padding(
                                   padding: EdgeInsets.all(12),
-                                  child: Text(getText('registerAsLocalGuide', languageCode: languageCode, countryCode: countryCode),),
+                                  child: Text(
+                                    getText(
+                                      'registerAsLocalGuide',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Tooltip(
-                              message:
-                                  getText('localGuideDescription2', languageCode: languageCode, countryCode: countryCode),
+                              message: getText(
+                                'localGuideDescription2',
+                                languageCode: languageCode,
+                                countryCode: countryCode,
+                              ),
                               child: IconButton(
                                 icon: const Icon(Icons.info_outline),
                                 onPressed: () {
                                   messageBox(
                                     context,
-                                    getText('localGuideDescription2', languageCode: languageCode, countryCode: countryCode),
-                                    getText('registerAsLocalGuide', languageCode: languageCode, countryCode: countryCode),
+                                    getText(
+                                      'localGuideDescription2',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    getText(
+                                      'registerAsLocalGuide',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
                                   );
                                 },
                               ),
@@ -292,12 +333,14 @@ class WelcomeScreen extends ConsumerWidget {
                           ],
                         ),
 
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
 
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          spacing: 8,
                           children: [
                             // About
+                            SizedBox(width: 10),
                             TextButton(
                               style: TextButton.styleFrom(
                                 backgroundColor: Theme.of(
@@ -308,11 +351,7 @@ class WelcomeScreen extends ConsumerWidget {
                                 ).colorScheme.onPrimary,
                               ),
                               onPressed: () {
-                                AboutModal.open(
-                                  context,
-                                  baseUrl: aboutUrl,
-                                  imageCount: aboutImageCount,
-                                );
+                                AboutModal.open(context, baseUrl: aboutUrl);
                               },
                               child: Text(
                                 getText(
@@ -322,7 +361,6 @@ class WelcomeScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
                             TextButton(
                               style: TextButton.styleFrom(
                                 backgroundColor: Theme.of(
@@ -336,12 +374,60 @@ class WelcomeScreen extends ConsumerWidget {
                                 AboutModal.open(
                                   context,
                                   baseUrl: becomeTesterUrl,
-                                  imageCount: becomeTesterImageCount,
                                 );
                               },
                               child: Text(
                                 getText(
                                   'becomeTester',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          spacing: 8,
+                          children: [
+                            SizedBox(width: 10),
+
+                            OutlinedButton(
+                              onPressed: () {
+                                PdfModal.open(
+                                  context,
+                                  url: dataProtectionUrl,
+                                  title: getText(
+                                    'dataProtectionStatement',
+                                    languageCode: languageCode,
+                                    countryCode: countryCode,
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                getText(
+                                  'dataProtectionStatement',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
+                            ),
+                            OutlinedButton(
+                              onPressed: () {
+                                messageBox(
+                                  context,
+                                  'Stadtschreiber Basel stellt Informationen über Orte, Sehenswürdigkeiten und Einrichtungen in Basel und Umgebung bereit.\n\nDie Informationen werden mit Sorgfalt zusammengestellt. Dennoch kann keine Gewähr für ihre jederzeitige Richtigkeit, Vollständigkeit und Aktualität übernommen werden.\n\nEin Teil der Inhalte stammt von Dritten oder wird von registrierten Nutzern bereitgestellt. Stadtschreiber Basel behält sich vor, fehlerhafte oder unangemessene Inhalte zu korrigieren oder zu entfernen.\n\nFür Inhalte externer Websites sind die jeweiligen Betreiber verantwortlich.\n\nDie Nutzung der bereitgestellten Informationen erfolgt in eigener Verantwortung. Eine Haftung wird ausgeschlossen, soweit dies gesetzlich zulässig ist.',
+                                  getText(
+                                    'liabilityStatement',
+                                    languageCode: languageCode,
+                                    countryCode: countryCode,
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                getText(
+                                  'liabilityStatement',
                                   languageCode: languageCode,
                                   countryCode: countryCode,
                                 ),

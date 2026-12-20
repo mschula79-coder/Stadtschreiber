@@ -184,6 +184,8 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.continueAsGuestTooltip;
     case 'criterion':
       return localization.criterion;
+    case 'dataProtectionStatement':
+      return "Datenschutzerklärung";
     case 'deleteDate':
       return localization.deleteDate;
     case 'deleteList':
@@ -246,6 +248,7 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.finishEditMode;
     case 'geometryType':
       return localization.geometryType;
+
     case 'hello':
       return localization.hello;
     case 'importOSMTooltip':
@@ -412,6 +415,13 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return localization.usernameTaken;
     case 'userRegistrationInfo':
       return localization.userRegistrationInfo;
+
+    case 'liabilityStatement':
+      return 'Haftungshinweis';
+    case 'guest':
+      return "Gast";
+
+
     default:
       return 'NO TEXT FOUND FOR $textCode';
   }

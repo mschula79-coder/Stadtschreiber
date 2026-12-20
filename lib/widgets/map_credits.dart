@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/modal_about.dart';
+import 'package:stadtschreiber/widgets/modal_message_box.dart';
+import 'package:stadtschreiber/widgets/modal_pdf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MapCredits extends ConsumerWidget {
@@ -17,7 +19,9 @@ class MapCredits extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String aboutUrl =
         'https://pub-f79c7b584e8a408282353176df4c42e6.r2.dev';
-    final int aboutImageCount = 14;
+
+    final String dataProtectionUrl =
+        'https://pub-07d3a5f6f40d46e8b8c9e9ea140c0665.r2.dev/datenschutzerklaerung-stadtschreiber-basel_2026-11-24.pdf';
 
     return Positioned(
       bottom: 50,
@@ -28,6 +32,9 @@ class MapCredits extends ConsumerWidget {
           final Offset iconPos = box.localToGlobal(Offset.zero);
           final Size iconSize = box.size;
           final Size screen = MediaQuery.of(context).size;
+
+          final languageCode = ref.read(localeProvider).languageCode;
+          final countryCode = ref.read(localeProvider).countryCode;
 
           showDialog(
             context: context,
@@ -48,7 +55,7 @@ class MapCredits extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
                         padding: const EdgeInsets.all(12),
-                        width: 180,
+                        width: 250,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,17 +79,13 @@ class MapCredits extends ConsumerWidget {
                                 foregroundColor: Colors.white,
                               ),
                               onPressed: () {
-                                AboutModal.open(context, baseUrl: aboutUrl, imageCount: aboutImageCount);
+                                AboutModal.open(context, baseUrl: aboutUrl);
                               },
                               child: Text(
                                 getText(
                                   'joinus1',
-                                  languageCode: ref
-                                      .read(localeProvider)
-                                      .languageCode,
-                                  countryCode: ref
-                                      .read(localeProvider)
-                                      .countryCode,
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
                                 ),
                               ),
                             ),
@@ -120,6 +123,64 @@ class MapCredits extends ConsumerWidget {
                               "https://github.com/onthegomap/planetiler",
                             ),
                             _creditItem("Supabase", "https://supabase.com"),
+
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8, top: 12),
+                              child: Text(
+                                "Impressum",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                            Text('Maik Schulte-Althoff'),
+                            Text('stadtschreiber.basel@gmail.com'),
+                            SizedBox(height: 4),
+                            OutlinedButton(
+                              onPressed: () {
+                                PdfModal.open(
+                                  context,
+                                  url: dataProtectionUrl,
+                                  title: getText(
+                                    'dataProtectionStatement',
+                                    languageCode: languageCode,
+                                    countryCode: countryCode,
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                getText(
+                                  'dataProtectionStatement',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
+                            ),
+
+                            SizedBox(height: 8),
+
+                            OutlinedButton(
+                              onPressed: () {
+                                messageBox(
+                                  context,
+                                  'Stadtschreiber Basel stellt Informationen über Orte, Sehenswürdigkeiten und Einrichtungen in Basel und Umgebung bereit.\n\nDie Informationen werden mit Sorgfalt zusammengestellt. Dennoch kann keine Gewähr für ihre jederzeitige Richtigkeit, Vollständigkeit und Aktualität übernommen werden.\n\nEin Teil der Inhalte stammt von Dritten oder wird von registrierten Nutzern bereitgestellt. Stadtschreiber Basel behält sich vor, fehlerhafte oder unangemessene Inhalte zu korrigieren oder zu entfernen.\n\nFür Inhalte externer Websites sind die jeweiligen Betreiber verantwortlich.\n\nDie Nutzung der bereitgestellten Informationen erfolgt in eigener Verantwortung. Eine Haftung wird ausgeschlossen, soweit dies gesetzlich zulässig ist.',
+                                  getText(
+                                    'liabilityStatement',
+                                    languageCode: languageCode,
+                                    countryCode: countryCode,
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                getText(
+                                  'liabilityStatement',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
