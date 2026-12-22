@@ -123,6 +123,7 @@ class MapCredits extends ConsumerWidget {
                               "https://github.com/onthegomap/planetiler",
                             ),
                             _creditItem("Supabase", "https://supabase.com"),
+                            _creditItem("Übersetzungen: Copilot", "https://copilot.com"),
 
                             const Padding(
                               padding: EdgeInsets.only(bottom: 8, top: 12),

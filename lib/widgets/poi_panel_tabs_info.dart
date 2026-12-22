@@ -514,7 +514,7 @@ class PoiPanelInfoTab extends ConsumerWidget {
 
                       await ref
                           .read(poiRepositoryProvider)
-                          .replacePoiFeatures(
+                          .submitFeatureChange(
                             poiId: selectedPoi.id,
                             featureSlugs: selectedFeatureSlugs,
                           );

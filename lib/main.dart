@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:stadtschreiber/l10n/app_localizations.dart';
 import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/riverpod_logger.dart';
+import 'package:stadtschreiber/screens/change_requests_screen.dart';
 import 'package:stadtschreiber/screens/password_reset_screen.dart';
 import 'package:stadtschreiber/screens/register_screen.dart';
 import 'package:stadtschreiber/screens/welcome_screen.dart';
@@ -153,6 +154,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         '/register': (_) => const RegisterScreen(),
         '/welcome': (_) => const WelcomeScreen(),
         '/login': (_) => const LoginScreen(),
+        '/change-requests': (_) => const ChangeRequestsScreen()
       },
     );
   }

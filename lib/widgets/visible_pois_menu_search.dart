@@ -24,11 +24,7 @@ class PoiSearch extends ConsumerStatefulWidget {
   final VoidCallback onClose;
   final void Function(PointOfInterest) onSelect;
 
-  const PoiSearch({
-    super.key,
-    required this.onClose,
-    required this.onSelect,
-  });
+  const PoiSearch({super.key, required this.onClose, required this.onSelect});
 
   @override
   ConsumerState<PoiSearch> createState() {
@@ -37,13 +33,11 @@ class PoiSearch extends ConsumerStatefulWidget {
 }
 
 class _PoiSearchState extends ConsumerState<PoiSearch> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   final FocusNode _searchFocusNode = FocusNode();
 
-  final ExpansibleController expansionController =
-      ExpansibleController();
+  final ExpansibleController expansionController = ExpansibleController();
 
   String _searchQuery = '';
 
@@ -79,13 +73,10 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
       searchMode: _searchMode,
     );
 
-    final searchResults = ref.watch(
-      searchResultsProvider(searchParams),
-    );
+      final searchResults = ref.watch(searchResultsProvider(searchParams));
 
-    final mode = ref
-        .watch(visiblePoisMenuStateProvider)
-        .poiSelectionMode;
+
+    final mode = ref.watch(visiblePoisMenuStateProvider).poiSelectionMode;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _lastMode == mode) {
@@ -101,18 +92,13 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
       _lastMode = mode;
     });
 
-    final isAdmin = ref
-        .watch(supabaseUserStateProvider).isAdmin;
+    final isAdmin = ref.watch(supabaseUserStateProvider).isAdmin;
 
-    final correctedCamera = ref.watch(
-      cameraPositionPanelCorrectedProvider,
-    );
+    final correctedCamera = ref.watch(cameraPositionPanelCorrectedProvider);
 
     return Theme(
       data: Theme.of(context).copyWith(
-        listTileTheme: const ListTileThemeData(
-          contentPadding: EdgeInsets.zero,
-        ),
+        listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
       ),
       child: ListTileTheme(
         contentPadding: EdgeInsets.zero,
@@ -120,48 +106,30 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
         minLeadingWidth: 0,
         minVerticalPadding: 0,
         child: ExpansionTile(
-          key: const ValueKey<String>(
-            'search_tile',
-          ),
-          tilePadding: const EdgeInsets.only(
-            left: 0,
-            right: 15,
-          ),
+          key: const ValueKey<String>('search_tile'),
+          tilePadding: const EdgeInsets.only(left: 0, right: 15),
           childrenPadding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
           initiallyExpanded: false,
           controller: expansionController,
           collapsedShape: const Border(),
           shape: const Border(),
-          expandedCrossAxisAlignment:
-              CrossAxisAlignment.start,
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
           expandedAlignment: Alignment.topLeft,
           onExpansionChanged: (value) {
             ref
-                .read(
-                  visiblePoisMenuStateProvider.notifier,
-                )
-                .setTileExpanded(
-                  'search',
-                  value,
-                );
+                .read(visiblePoisMenuStateProvider.notifier)
+                .setTileExpanded('search', value);
 
             if (value) {
               ref
-                  .read(
-                    visiblePoisMenuStateProvider.notifier,
-                  )
-                  .setPoiSelectionMode(
-                    PoiSelectionMode.search,
-                  );
+                  .read(visiblePoisMenuStateProvider.notifier)
+                  .setPoiSelectionMode(PoiSelectionMode.search);
             }
           },
           title: Row(
             children: [
-              Icon(
-                Icons.search,
-                color: Colors.grey.shade600,
-              ),
+              Icon(Icons.search, color: Colors.grey.shade600),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -179,79 +147,44 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
               if (isAdmin)
                 IconButton(
                   onPressed: showTagInfoModal,
-                  icon: const Icon(
-                    Icons.question_mark,
-                  ),
+                  icon: const Icon(Icons.question_mark),
                 ),
             ],
           ),
           children: [
             const SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     width: 300,
-                    padding:
-                        const EdgeInsets.fromLTRB(
-                      6,
-                      0,
-                      4,
-                      0,
-                    ),
-                    margin:
-                        const EdgeInsets.only(
-                      bottom: 4,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(6, 0, 4, 0),
+                    margin: const EdgeInsets.only(bottom: 4),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius:
-                          BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 6,
-                        ),
+                        BoxShadow(color: Colors.black26, blurRadius: 6),
                       ],
                     ),
                     child: TextField(
-                      key: const ValueKey<String>(
-                        'poi_search_text_field',
-                      ),
-                      controller:
-                          _searchController,
-                      focusNode:
-                          _searchFocusNode,
+                      key: const ValueKey<String>('poi_search_text_field'),
+                      controller: _searchController,
+                      focusNode: _searchFocusNode,
                       autofocus: false,
-                      decoration:
-                          InputDecoration(
-                        hintText: _searchMode ==
-                                PoiSearchMode.name
+                      decoration: InputDecoration(
+                        hintText: _searchMode == PoiSearchMode.name
                             ? 'Suche nach Name'
                             : 'Suche nach Adresse',
                         border: InputBorder.none,
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(
-                          0,
-                          8,
-                          0,
-                          8,
-                        ),
+                        contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
                         isDense: true,
                       ),
                       onChanged: _onSearchChanged,
                       onTap: () {
-                        ref
-                            .read(
-                              searchSelectionProvider
-                                  .notifier,
-                            )
-                            .clear();
+                        ref.read(searchSelectionProvider.notifier).clear();
                       },
                       onTapOutside: (_) {
                         _searchFocusNode.unfocus();
@@ -270,48 +203,35 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 0,
-                      crossAxisAlignment:
-                          WrapCrossAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         InkWell(
-                          borderRadius:
-                              BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8),
                           onTap: () {
-                            _setSearchMode(
-                              PoiSearchMode.name,
-                            );
+                            _setSearchMode(PoiSearchMode.name);
                           },
                           child: const Row(
-                            mainAxisSize:
-                                MainAxisSize.min,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Radio<PoiSearchMode>(
-                                value:
-                                    PoiSearchMode.name,
-                                visualDensity:
-                                    VisualDensity.compact,
+                                value: PoiSearchMode.name,
+                                visualDensity: VisualDensity.compact,
                               ),
                               Text('Nach Name'),
                             ],
                           ),
                         ),
                         InkWell(
-                          borderRadius:
-                              BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8),
                           onTap: () {
-                            _setSearchMode(
-                              PoiSearchMode.address,
-                            );
+                            _setSearchMode(PoiSearchMode.address);
                           },
                           child: const Row(
-                            mainAxisSize:
-                                MainAxisSize.min,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Radio<PoiSearchMode>(
-                                value:
-                                    PoiSearchMode.address,
-                                visualDensity:
-                                    VisualDensity.compact,
+                                value: PoiSearchMode.address,
+                                visualDensity: VisualDensity.compact,
                               ),
                               Text('Nach Adresse'),
                             ],
@@ -325,16 +245,9 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
             ),
             if (_searchQuery.isNotEmpty)
               Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(
-                  4,
-                  8,
-                  4,
-                  4,
-                ),
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
@@ -346,18 +259,10 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            '${getText(
-                              'searchRadius',
-                              languageCode:
-                                  languageCode,
-                              countryCode:
-                                  countryCode,
-                            )}: ${_formatRadius(_searchRadiusKm)}',
-                            style:
-                                const TextStyle(
+                            '${getText('searchRadius', languageCode: languageCode, countryCode: countryCode)}: ${_formatRadius(_searchRadiusKm)}',
+                            style: const TextStyle(
                               fontSize: 16,
-                              fontWeight:
-                                  FontWeight.w500,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -368,9 +273,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                       max: 20,
                       divisions: null,
                       value: _searchRadiusKm,
-                      label: _formatRadius(
-                        _searchRadiusKm,
-                      ),
+                      label: _formatRadius(_searchRadiusKm),
                       onChanged: (value) {
                         _radiusDebounce?.cancel();
 
@@ -379,17 +282,14 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                         });
 
                         _radiusDebounce = Timer(
-                          const Duration(
-                            milliseconds: 500,
-                          ),
+                          const Duration(milliseconds: 500),
                           () {
                             if (!mounted) {
                               return;
                             }
 
                             setState(() {
-                              _appliedSearchRadiusKm =
-                                  _searchRadiusKm;
+                              _appliedSearchRadiusKm = _searchRadiusKm;
                             });
                           },
                         );
@@ -399,8 +299,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
 
                         setState(() {
                           _searchRadiusKm = value;
-                          _appliedSearchRadiusKm =
-                              value;
+                          _appliedSearchRadiusKm = value;
                         });
                       },
                     ),
@@ -410,128 +309,83 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
             if (_searchQuery.isNotEmpty)
               searchResults.when(
                 data: (foundPois) {
-                  final radiusMeters =
-                      _appliedSearchRadiusKm *
-                      1000;
+                  final radiusMeters = _appliedSearchRadiusKm * 1000;
 
-                  final filteredPois =
-                      foundPois.where((poi) {
-                    final distanceMeters =
-                        geoDistanceMeters(
-                      Geographic(
-                        lon: poi.location.lon,
-                        lat: poi.location.lat,
-                      ),
-                      correctedCamera,
-                    );
+                  final filteredPois = foundPois
+                      .where((poi) {
+                        final distanceMeters = geoDistanceMeters(
+                          Geographic(
+                            lon: poi.location.lon,
+                            lat: poi.location.lat,
+                          ),
+                          correctedCamera,
+                        );
 
-                    return distanceMeters <=
-                        radiusMeters;
-                  }).toList(growable: false);
+                        return distanceMeters <= radiusMeters;
+                      })
+                      .toList(growable: false);
 
                   if (filteredPois.isEmpty) {
                     return Padding(
-                      padding:
-                          const EdgeInsets.fromLTRB(
-                        5,
-                        15,
-                        0,
-                        0,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(5, 15, 0, 0),
                       child: Text(
                         getText(
                           'noPoiFound',
-                          languageCode:
-                              languageCode,
-                          countryCode:
-                              countryCode,
+                          languageCode: languageCode,
+                          countryCode: countryCode,
                         ),
-                        style:
-                            const TextStyle(
+                        style: const TextStyle(
                           fontSize: 16,
-                          fontWeight:
-                              FontWeight.bold,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     );
                   }
 
                   return Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding:
-                            const EdgeInsets.fromLTRB(
-                          5,
-                          15,
-                          0,
-                          0,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(5, 15, 0, 0),
                         child: Row(
                           children: [
                             Expanded(
                               child: Text(
                                 getText(
                                   'results',
-                                  languageCode:
-                                      languageCode,
-                                  countryCode:
-                                      countryCode,
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
                                 ),
-                                style:
-                                    const TextStyle(
+                                style: const TextStyle(
                                   fontSize: 18,
-                                  fontWeight:
-                                      FontWeight.bold,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
                             IconButton(
-                              padding:
-                                  EdgeInsets.zero,
-                              visualDensity:
-                                  VisualDensity
-                                      .compact,
-                              icon:
-                                  const Iconify(
+                              padding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                              icon: const Iconify(
                                 Mdi.check_all,
-                                color:
-                                    Colors.black87,
+                                color: Colors.black87,
                                 size: 24,
                               ),
                               onPressed: () {
                                 ref
-                                    .read(
-                                      poiSelectionProvider
-                                          .notifier,
-                                    )
-                                    .setAll(
-                                      filteredPois,
-                                    );
+                                    .read(poiSelectionProvider.notifier)
+                                    .setAll(filteredPois);
                               },
                             ),
                             IconButton(
-                              padding:
-                                  EdgeInsets.zero,
-                              visualDensity:
-                                  VisualDensity
-                                      .compact,
-                              icon:
-                                  const Iconify(
-                                Mdi
-                                    .checkbox_blank_off_outline,
-                                color:
-                                    Colors.black87,
+                              padding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                              icon: const Iconify(
+                                Mdi.checkbox_blank_off_outline,
+                                color: Colors.black87,
                                 size: 20,
                               ),
                               onPressed: () {
-                                ref
-                                    .read(
-                                      poiSelectionProvider
-                                          .notifier,
-                                    )
-                                    .clear();
+                                ref.read(poiSelectionProvider.notifier).clear();
                               },
                             ),
                           ],
@@ -540,28 +394,19 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                       ListView.builder(
                         padding: EdgeInsets.zero,
                         shrinkWrap: true,
-                        physics:
-                            const NeverScrollableScrollPhysics(),
-                        itemCount:
-                            filteredPois.length,
-                        itemBuilder:
-                            (context, index) {
-                          final poi =
-                              filteredPois[index];
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: filteredPois.length,
+                        itemBuilder: (context, index) {
+                          final poi = filteredPois[index];
 
                           return PoiListItem(
                             selectEnabled: true,
                             poi: poi,
                             onTap: () {
-                              _handlePoiSelection(
-                                poi,
-                              );
+                              _handlePoiSelection(poi);
 
                               ref
-                                  .read(
-                                    selectedPoiProvider
-                                        .notifier,
-                                  )
+                                  .read(selectedPoiProvider.notifier)
                                   .setPoi(poi);
 
                               widget.onClose();
@@ -574,36 +419,15 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                 },
                 loading: () {
                   return const Padding(
-                    padding:
-                        EdgeInsets.fromLTRB(
-                      4,
-                      12,
-                      4,
-                      4,
-                    ),
-                    child:
-                        LinearProgressIndicator(
-                      minHeight: 3,
-                    ),
+                    padding: EdgeInsets.fromLTRB(4, 12, 4, 4),
+                    child: LinearProgressIndicator(minHeight: 3),
                   );
                 },
                 error: (error, stackTrace) {
                   return Padding(
-                    padding:
-                        const EdgeInsets.fromLTRB(
-                      5,
-                      15,
-                      0,
-                      0,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(5, 15, 0, 0),
                     child: Text(
-                      '${getText(
-                        'error',
-                        languageCode:
-                            languageCode,
-                        countryCode:
-                            countryCode,
-                      )}: $error',
+                      '${getText('error', languageCode: languageCode, countryCode: countryCode)}: $error',
                     ),
                   );
                 },
@@ -615,56 +439,41 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
     );
   }
 
-  void _onSearchChanged(
-    String value,
-  ) {
+  void _onSearchChanged(String value) {
     _searchDebounce?.cancel();
 
-    _searchDebounce = Timer(
-      const Duration(
-        milliseconds: 350,
-      ),
-      () {
-        if (!mounted) {
-          return;
-        }
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) {
+        return;
+      }
 
-        final keepFocus =
-            _searchFocusNode.hasFocus;
+      final keepFocus = _searchFocusNode.hasFocus;
 
-        setState(() {
-          _searchQuery = value.trim();
+      setState(() {
+        _searchQuery = value.trim();
+      });
+
+      if (keepFocus) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+
+          _searchFocusNode.requestFocus();
+
+          _searchController.selection = TextSelection.collapsed(
+            offset: _searchController.text.length,
+          );
         });
-
-        if (keepFocus) {
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) {
-            if (!mounted) {
-              return;
-            }
-
-            _searchFocusNode.requestFocus();
-
-            _searchController.selection =
-                TextSelection.collapsed(
-              offset:
-                  _searchController.text.length,
-            );
-          });
-        }
-      },
-    );
+      }
+    });
   }
 
-  String _formatRadius(
-    double radiusKm,
-  ) {
+  String _formatRadius(double radiusKm) {
     return '${radiusKm.toStringAsFixed(1)} km';
   }
 
-  void _handlePoiSelection(
-    PointOfInterest poi,
-  ) {
+  void _handlePoiSelection(PointOfInterest poi) {
     _searchFocusNode.unfocus();
 
     widget.onSelect(poi);
@@ -676,8 +485,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
   }
 
   Future<void> showTagInfoModal() async {
-    final osmKeysJson =
-        await rootBundle.loadString(
+    final osmKeysJson = await rootBundle.loadString(
       'assets/data/osm_keys.json',
     );
 
@@ -696,50 +504,35 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
         'Verfügbare Keys und Values:\n\n'
         '$osmKeysJson';
 
-    messageBox(
-      context,
-      message,
-      'Hinweis für Admin Suchsyntax',
-    );
+    messageBox(context, message, 'Hinweis für Admin Suchsyntax');
   }
 
-  void _setSearchMode(
-    PoiSearchMode searchMode,
-  ) {
+  void _setSearchMode(PoiSearchMode searchMode) {
     if (_searchMode == searchMode) {
       return;
     }
 
     _searchDebounce?.cancel();
 
-    final keepFocus =
-        _searchFocusNode.hasFocus;
+    final keepFocus = _searchFocusNode.hasFocus;
 
     setState(() {
       _searchMode = searchMode;
-      _searchQuery =
-          _searchController.text.trim();
+      _searchQuery = _searchController.text.trim();
     });
 
-    ref
-        .read(
-          searchSelectionProvider.notifier,
-        )
-        .clear();
+    ref.read(searchSelectionProvider.notifier).clear();
 
     if (keepFocus) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
           return;
         }
 
         _searchFocusNode.requestFocus();
 
-        _searchController.selection =
-            TextSelection.collapsed(
-          offset:
-              _searchController.text.length,
+        _searchController.selection = TextSelection.collapsed(
+          offset: _searchController.text.length,
         );
       });
     }

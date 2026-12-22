@@ -19,21 +19,195 @@ class PoiRepository {
   Future<List<PointOfInterest>> loadPoisforSelectedCategories(
     List<String> selectedCategories,
   ) async {
-    if (selectedCategories.isEmpty) {
+    final selectedSlugs = selectedCategories
+        .map((slug) => slug.trim())
+        .where((slug) => slug.isNotEmpty)
+        .toSet();
+
+    if (selectedSlugs.isEmpty) {
       return const <PointOfInterest>[];
     }
 
-    final response = await supabase
-        .from('pois')
-        .select(
-          'id, name, lat, lon, categories, featured_image_url, history, articles, metadata, street, house_number, postcode, city, district, country, description, geom_area, osm_id, images',
-        )
-        .overlaps('categories', selectedCategories)
-        .order('name');
+    final categoryRows = await supabase
+        .from('categories')
+        .select('id, slug')
+        .eq('is_active', true);
 
-    return response
-        .map<PointOfInterest>(PointOfInterest.fromSupabase)
-        .toList(growable: false);
+    final categoriesById = <String, String>{};
+    final categoryIdsBySlug = <String, String>{};
+
+    for (final row in categoryRows) {
+      final id = row['id'] as String;
+      final slug = row['slug'] as String;
+
+      categoriesById[id] = slug;
+      categoryIdsBySlug[slug] = id;
+    }
+
+    final selectedCategoryIds = selectedSlugs
+        .map((slug) => categoryIdsBySlug[slug])
+        .whereType<String>()
+        .toSet();
+
+    if (selectedCategoryIds.isEmpty) {
+      return const <PointOfInterest>[];
+    }
+
+    const pageSize = 500;
+
+    final categoryRelations = <Map<String, dynamic>>[];
+
+    for (var offset = 0; ; offset += pageSize) {
+      final batch = await supabase
+          .from('category_relations')
+          .select('parent_id, child_id')
+          .order('parent_id')
+          .order('child_id')
+          .range(offset, offset + pageSize - 1);
+
+      categoryRelations.addAll(batch);
+
+      if (batch.length < pageSize) {
+        break;
+      }
+    }
+
+    final childrenByParent = <String, Set<String>>{};
+
+    for (final relation in categoryRelations) {
+      final parentId = relation['parent_id'] as String;
+      final childId = relation['child_id'] as String;
+
+      if (!categoriesById.containsKey(parentId) ||
+          !categoriesById.containsKey(childId)) {
+        continue;
+      }
+
+      childrenByParent.putIfAbsent(parentId, () => <String>{}).add(childId);
+    }
+
+    final expandedCategoryIds = <String>{...selectedCategoryIds};
+
+    final pendingIds = <String>[...selectedCategoryIds];
+
+    while (pendingIds.isNotEmpty) {
+      final parentId = pendingIds.removeLast();
+
+      final children = childrenByParent[parentId] ?? <String>{};
+
+      for (final childId in children) {
+        if (expandedCategoryIds.add(childId)) {
+          pendingIds.add(childId);
+        }
+      }
+    }
+
+    final categoryIds = expandedCategoryIds.toList(growable: false);
+
+    final poiIds = <String>{};
+
+    const categoryBatchSize = 100;
+
+    for (
+      var start = 0;
+      start < categoryIds.length;
+      start += categoryBatchSize
+    ) {
+      final end = start + categoryBatchSize < categoryIds.length
+          ? start + categoryBatchSize
+          : categoryIds.length;
+
+      final batchCategoryIds = categoryIds.sublist(start, end);
+
+      for (var offset = 0; ; offset += pageSize) {
+        final batch = await supabase
+            .from('poi_categories_relations')
+            .select('poi_id, category_id')
+            .inFilter('category_id', batchCategoryIds)
+            .order('poi_id')
+            .order('category_id')
+            .range(offset, offset + pageSize - 1);
+
+        for (final row in batch) {
+          final poiId = row['poi_id'] as String;
+          poiIds.add(poiId);
+        }
+
+        if (batch.length < pageSize) {
+          break;
+        }
+      }
+    }
+
+    if (poiIds.isEmpty) {
+      return const <PointOfInterest>[];
+    }
+
+    final poiIdList = poiIds.toList(growable: false);
+
+    final pois = <PointOfInterest>[];
+
+    const poiBatchSize = 200;
+
+    for (var start = 0; start < poiIdList.length; start += poiBatchSize) {
+      final end = start + poiBatchSize < poiIdList.length
+          ? start + poiBatchSize
+          : poiIdList.length;
+
+      final batchIds = poiIdList.sublist(start, end);
+
+      final rows = await supabase
+          .from('pois')
+          .select('''
+          *,
+          poi_categories_relations(
+            categories(
+              slug
+            )
+          )
+        ''')
+          .inFilter('id', batchIds)
+          .eq('moderation_hidden', false);
+
+      pois.addAll(
+        rows.map<PointOfInterest>((row) => _poiFromSupabaseWithCategories(row)),
+      );
+    }
+
+    pois.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+    return List<PointOfInterest>.unmodifiable(pois);
+  }
+
+  PointOfInterest _poiFromSupabaseWithCategories(Map<String, dynamic> row) {
+    final relations =
+        row['poi_categories_relations'] as List<dynamic>? ?? const <dynamic>[];
+
+    final categorySlugs = <String>{};
+
+    for (final relation in relations) {
+      if (relation is! Map) {
+        continue;
+      }
+
+      final category = relation['categories'];
+
+      if (category is! Map) {
+        continue;
+      }
+
+      final slug = category['slug']?.toString().trim();
+
+      if (slug != null && slug.isNotEmpty) {
+        categorySlugs.add(slug);
+      }
+    }
+
+    final poiData = Map<String, dynamic>.from(row);
+
+    poiData['categories'] = categorySlugs.toList(growable: false);
+
+    return PointOfInterest.fromSupabase(poiData);
   }
 
   Future<List<PointOfInterest>> loadTopNPois({
@@ -41,97 +215,227 @@ class PoiRepository {
     required String criterionId,
     required double limit,
   }) async {
-    final rows = await supabase
-        .from('poi_ratings_bayesian')
-        .select()
-        .eq('criterion_id', criterionId);
-
-    if (rows.isEmpty) {
+    if (categoryId.trim().isEmpty || criterionId.trim().isEmpty) {
       return const <PointOfInterest>[];
     }
 
-    final data = await supabase
-        .from('categories')
-        .select('slug')
-        .eq('id', categoryId)
-        .single();
-
-    final categoryName = data['slug'] as String;
-
-    final poiIds = rows
-        .map((row) => row['poi_id'] as String)
-        .toList(growable: false);
-
-    final poisRaw = await supabase
-        .from('pois')
-        .select('*')
-        .inFilter('id', poiIds);
-
-    final pois = poisRaw
-        .map<PointOfInterest>(PointOfInterest.fromSupabase)
-        .toList();
-
-    final filtered = pois.where((poi) {
-      return poi.categories?.contains(categoryName) ?? false;
-    }).toList();
-
-    double bayesScore(Map<String, dynamic> row) {
-      final averageRating = (row['avg_rating'] as num).toDouble();
-
-      final ratingCount = (row['rating_count'] as num).toDouble();
-
-      final globalAverage = (row['global_avg'] as num).toDouble();
-
-      final minimumCount = (row['m'] as num).toDouble();
-
-      return (ratingCount / (ratingCount + minimumCount)) * averageRating +
-          (minimumCount / (ratingCount + minimumCount)) * globalAverage;
+    if (limit.isNaN || limit <= 0) {
+      return const <PointOfInterest>[];
     }
 
-    filtered.sort((first, second) {
-      final firstRow = rows.firstWhere((row) => row['poi_id'] == first.id);
+    final ratingRows = <Map<String, dynamic>>[];
 
-      final secondRow = rows.firstWhere((row) => row['poi_id'] == second.id);
+    const pageSize = 500;
 
-      return bayesScore(secondRow).compareTo(bayesScore(firstRow));
+    for (var offset = 0; ; offset += pageSize) {
+      final batch = await supabase
+          .from('poi_ratings_bayesian')
+          .select()
+          .eq('criterion_id', criterionId)
+          .range(offset, offset + pageSize - 1);
+
+      ratingRows.addAll(batch);
+
+      if (batch.length < pageSize) {
+        break;
+      }
+    }
+
+    if (ratingRows.isEmpty) {
+      return const <PointOfInterest>[];
+    }
+
+    final ratingsByPoiId = <String, Map<String, dynamic>>{
+      for (final row in ratingRows)
+        if (row['poi_id'] != null) row['poi_id'].toString(): row,
+    };
+
+    if (ratingsByPoiId.isEmpty) {
+      return const <PointOfInterest>[];
+    }
+
+    final matchingPoiIds = <String>{};
+
+    for (var offset = 0; ; offset += pageSize) {
+      final batch = await supabase
+          .from('poi_categories_relations')
+          .select('poi_id')
+          .eq('category_id', categoryId)
+          .range(offset, offset + pageSize - 1);
+
+      for (final row in batch) {
+        final poiId = row['poi_id']?.toString();
+
+        if (poiId != null && ratingsByPoiId.containsKey(poiId)) {
+          matchingPoiIds.add(poiId);
+        }
+      }
+
+      if (batch.length < pageSize) {
+        break;
+      }
+    }
+
+    if (matchingPoiIds.isEmpty) {
+      return const <PointOfInterest>[];
+    }
+
+    final poiIds = matchingPoiIds.toList(growable: false);
+
+    final pois = <PointOfInterest>[];
+
+    const batchSize = 200;
+
+    for (var start = 0; start < poiIds.length; start += batchSize) {
+      final end = start + batchSize < poiIds.length
+          ? start + batchSize
+          : poiIds.length;
+
+      final batchIds = poiIds.sublist(start, end);
+
+      final poiRows = await supabase
+          .from('pois')
+          .select('''
+          *,
+          poi_categories_relations(
+            categories(
+              slug
+            )
+          )
+        ''')
+          .inFilter('id', batchIds)
+          .eq('moderation_hidden', false);
+
+      pois.addAll(
+        poiRows.map<PointOfInterest>(
+          (row) => _poiFromSupabaseWithCategories(row),
+        ),
+      );
+    }
+
+    double bayesScore(Map<String, dynamic> row) {
+      final averageRating = (row['avg_rating'] as num?)?.toDouble() ?? 0.0;
+
+      final ratingCount = (row['rating_count'] as num?)?.toDouble() ?? 0.0;
+
+      final globalAverage = (row['global_avg'] as num?)?.toDouble() ?? 0.0;
+
+      final minimumCount = (row['m'] as num?)?.toDouble() ?? 0.0;
+
+      final denominator = ratingCount + minimumCount;
+
+      if (denominator <= 0) {
+        return 0.0;
+      }
+
+      return (ratingCount / denominator) * averageRating +
+          (minimumCount / denominator) * globalAverage;
+    }
+
+    pois.sort((first, second) {
+      final firstRating = ratingsByPoiId[first.id];
+      final secondRating = ratingsByPoiId[second.id];
+
+      final firstScore = firstRating == null ? 0.0 : bayesScore(firstRating);
+
+      final secondScore = secondRating == null ? 0.0 : bayesScore(secondRating);
+
+      final comparison = secondScore.compareTo(firstScore);
+
+      if (comparison != 0) {
+        return comparison;
+      }
+
+      return first.name.compareTo(second.name);
     });
 
     if (limit.isInfinite) {
-      return List<PointOfInterest>.unmodifiable(filtered);
+      return List<PointOfInterest>.unmodifiable(pois);
     }
 
-    return filtered.take(limit.toInt()).toList(growable: false);
+    return List<PointOfInterest>.unmodifiable(pois.take(limit.toInt()));
   }
 
+  // TODO Change request (nur für adressensuche?)
   Future<PointOfInterest> saveOSMPoiToSupabase(PointOfInterest poi) async {
-    poi.newPoi = true;
-    poi.id = '-1';
+    final originalId = poi.id;
+    final originalNewPoi = poi.newPoi;
 
-    final map = poi.toMap();
+    final categorySlugs = <String>{...?poi.categories}
+        .map((slug) => slug.trim())
+        .where((slug) => slug.isNotEmpty)
+        .toList(growable: false);
+
+    final map = Map<String, dynamic>.from(poi.toMap());
 
     map.remove('id');
+    map.remove('categories');
 
-    final result = await supabase.from('pois').insert(map).select().single();
+    String? createdPoiId;
 
-    poi.id = result['id'] as String;
+    try {
+      final result = await supabase
+          .from('pois')
+          .insert(map)
+          .select('id')
+          .single();
 
-    DebugService.log('Neuer POI gespeichert: $result');
+      createdPoiId = result['id'] as String;
 
-    return poi;
+      await updatePoiCategories(poiId: createdPoiId, categories: categorySlugs);
+
+      poi.id = createdPoiId;
+      poi.newPoi = true;
+
+      DebugService.log('Neuer POI gespeichert: $createdPoiId');
+
+      return poi;
+    } catch (error) {
+      poi.id = originalId;
+      poi.newPoi = originalNewPoi;
+
+      if (createdPoiId != null) {
+        try {
+          await supabase.from('pois').delete().eq('id', createdPoiId);
+        } catch (cleanupError) {
+          DebugService.log(
+            'Fehler beim Bereinigen des POI $createdPoiId: $cleanupError',
+          );
+        }
+      }
+
+      rethrow;
+    }
   }
 
   Future<void> deletePoi(String id) async {
-    await supabase.from('pois').delete().eq('id', id);
+    await submitPoiDeletion(poiId: id);
   }
 
+  // TODO submitCategoryChange im UI aufrufen statt updatePoiCategories und replace_poi_categories
   Future<void> updatePoiCategories({
     required String poiId,
     required List<String> categories,
   }) async {
-    await supabase
-        .from('pois')
-        .update({'categories': categories})
-        .eq('id', poiId);
+    final normalizedPoiId = poiId.trim();
+
+    if (normalizedPoiId.isEmpty) {
+      throw ArgumentError.value(poiId, 'poiId');
+    }
+
+    final normalizedCategories = categories
+        .map((slug) => slug.trim())
+        .where((slug) => slug.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+
+    await supabase.rpc(
+      'replace_poi_categories',
+      params: {
+        'p_poi_id': normalizedPoiId,
+        'p_category_slugs': normalizedCategories,
+      },
+    );
   }
 
   Future<PointOfInterest> updatePoiCategory({
@@ -139,22 +443,30 @@ class PoiRepository {
     required String category,
     required bool enabled,
   }) async {
-    final newCategories = <String>[...?poi.categories];
+    final normalizedSlug = category.trim();
 
-    if (enabled) {
-      if (!newCategories.contains(category)) {
-        newCategories.add(category);
-      }
-    } else {
-      newCategories.remove(category);
+    if (normalizedSlug.isEmpty) {
+      throw ArgumentError.value(category, 'category');
     }
 
-    await supabase
-        .from('pois')
-        .update({'categories': newCategories})
-        .eq('id', poi.id);
+    final currentCategories = await loadCategorySlugsForPoi(poi.id);
 
-    return poi.copyWith(categories: newCategories);
+    final updatedCategories = <String>{...currentCategories};
+
+    if (enabled) {
+      updatedCategories.add(normalizedSlug);
+    } else {
+      updatedCategories.remove(normalizedSlug);
+    }
+
+    await updatePoiCategories(
+      poiId: poi.id,
+      categories: updatedCategories.toList(growable: false),
+    );
+
+    final savedCategories = await loadCategorySlugsForPoi(poi.id);
+
+    return poi.copyWith(categories: savedCategories);
   }
 
   Future<void> updatePoiDataInSupabase({
@@ -236,15 +548,23 @@ class PoiRepository {
   Future<PointOfInterest?> loadPoiById(String id) async {
     final result = await supabase
         .from('pois')
-        .select()
+        .select('''
+        *,
+        poi_categories_relations(
+          categories(
+            slug
+          )
+        )
+      ''')
         .eq('id', id)
+        .eq('moderation_hidden', false)
         .maybeSingle();
 
     if (result == null) {
       return null;
     }
 
-    return PointOfInterest.fromSupabase(result);
+    return _poiFromSupabaseWithCategories(result);
   }
 
   Future<List<PointOfInterest>> searchPois(
@@ -278,21 +598,36 @@ class PoiRepository {
       return overpassPois;
     }
 
+    const poiSelect = '''
+    *,
+    poi_categories_relations(
+      categories(
+        slug
+      )
+    )
+  ''';
+
     List<Map<String, dynamic>> response;
 
     if (safeQuery.startsWith('tag')) {
       final cleanedQuery = safeQuery.substring('tag'.length).trim();
 
+      if (cleanedQuery.isEmpty) {
+        return const <PointOfInterest>[];
+      }
+
       response = await supabase
           .from('pois')
-          .select('*')
+          .select(poiSelect)
           .ilike('osm_value', '%$cleanedQuery%')
+          .eq('moderation_hidden', false)
           .order('name');
     } else {
       response = await supabase
           .from('pois')
-          .select('*')
+          .select(poiSelect)
           .ilike('name', '%$safeQuery%')
+          .eq('moderation_hidden', false)
           .order('name');
     }
 
@@ -301,77 +636,74 @@ class PoiRepository {
     }
 
     return response
-        .map<PointOfInterest>(PointOfInterest.fromSupabase)
+        .map<PointOfInterest>((row) => _poiFromSupabaseWithCategories(row))
         .toList(growable: false);
   }
 
   Future<List<PointOfInterest>> searchPoisByAddress(
-  String query,
-  double latitude,
-  double longitude, {
-  void Function(SearchProgress progress)?
-      onProgressChanged,
-}) async {
-  final normalizedQuery = query.trim();
+    String query,
+    double latitude,
+    double longitude, {
+    void Function(SearchProgress progress)? onProgressChanged,
+  }) async {
+    final normalizedQuery = query.trim();
 
-  if (normalizedQuery.isEmpty) {
-    return const <PointOfInterest>[];
-  }
+    if (normalizedQuery.isEmpty) {
+      return const <PointOfInterest>[];
+    }
 
-  final currentRequestId = ++_lastRequestId;
+    final currentRequestId = ++_lastRequestId;
 
-  onProgressChanged?.call(
-    SearchProgress.stadtschreiber,
-  );
+    onProgressChanged?.call(SearchProgress.stadtschreiber);
 
-  final supabasePois =
-      await _searchPoisByAddressInSupabase(
-    normalizedQuery,
-  );
+    final supabasePois = await _searchPoisByAddressInSupabase(normalizedQuery);
 
-  if (currentRequestId != _lastRequestId) {
-    return const <PointOfInterest>[];
-  }
+    if (currentRequestId != _lastRequestId) {
+      return const <PointOfInterest>[];
+    }
 
-  if (supabasePois.isNotEmpty) {
-    return List<PointOfInterest>.unmodifiable(
-      supabasePois,
+    if (supabasePois.isNotEmpty) {
+      return List<PointOfInterest>.unmodifiable(supabasePois);
+    }
+
+    onProgressChanged?.call(SearchProgress.openStreetMap);
+
+    final overpassPois = await _searchPoisByAddressInOverpass(
+      query: normalizedQuery,
+      latitude: latitude,
+      longitude: longitude,
     );
+
+    if (currentRequestId != _lastRequestId) {
+      return const <PointOfInterest>[];
+    }
+
+    return List<PointOfInterest>.unmodifiable(overpassPois);
   }
-
-  onProgressChanged?.call(
-    SearchProgress.openStreetMap,
-  );
-
-  final overpassPois =
-      await _searchPoisByAddressInOverpass(
-    query: normalizedQuery,
-    latitude: latitude,
-    longitude: longitude,
-  );
-
-  if (currentRequestId != _lastRequestId) {
-    return const <PointOfInterest>[];
-  }
-
-  return List<PointOfInterest>.unmodifiable(
-    overpassPois,
-  );
-}
 
   Future<List<PointOfInterest>> _searchPoisByAddressInSupabase(
     String query,
   ) async {
     final addressParts = _parseAddressQuery(query);
 
+    const poiSelect = '''
+    *,
+    poi_categories_relations(
+      categories(
+        slug
+      )
+    )
+  ''';
+
     List<Map<String, dynamic>> response;
 
     if (addressParts.houseNumber != null) {
       response = await supabase
           .from('pois')
-          .select('*')
+          .select(poiSelect)
           .ilike('street', '%${addressParts.street}%')
           .ilike('house_number', '%${addressParts.houseNumber}%')
+          .eq('moderation_hidden', false)
           .order('name');
     } else {
       final escapedQuery = _escapePostgrestFilterValue(query);
@@ -380,7 +712,7 @@ class PoiRepository {
 
       response = await supabase
           .from('pois')
-          .select('*')
+          .select(poiSelect)
           .or(
             'street.ilike.$pattern,'
             'house_number.ilike.$pattern,'
@@ -389,13 +721,12 @@ class PoiRepository {
             'district.ilike.$pattern,'
             'country.ilike.$pattern',
           )
+          .eq('moderation_hidden', false)
           .order('name');
     }
 
     return response
-        .map<PointOfInterest>(
-          (row) => PointOfInterest.fromSupabase(Map<String, dynamic>.from(row)),
-        )
+        .map<PointOfInterest>((row) => _poiFromSupabaseWithCategories(row))
         .toList(growable: false);
   }
 
@@ -470,7 +801,8 @@ class PoiRepository {
           'district': address.district,
           'country': address.country,
         })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('moderation_hidden', false);
   }
 
   Future<List<PointOfInterest>> searchPoisOverpass(
@@ -589,15 +921,23 @@ class PoiRepository {
   Future<PointOfInterest?> loadPoiByOSMId(int osmId) async {
     final result = await supabase
         .from('pois')
-        .select()
+        .select('''
+        *,
+        poi_categories_relations(
+          categories(
+            slug
+          )
+        )
+      ''')
         .eq('osm_id', osmId)
+        .eq('moderation_hidden', false)
         .maybeSingle();
 
     if (result == null) {
       return null;
     }
 
-    return PointOfInterest.fromSupabase(result);
+    return _poiFromSupabaseWithCategories(result);
   }
 
   Future<List<PointOfInterest>> loadPoisWithinRadius({
@@ -895,9 +1235,10 @@ class PoiRepository {
         .replaceAll('ÿ', 'y');
   }
 
-  Future<void> replacePoiFeatures({
+  Future<String> submitFeatureChange({
     required String poiId,
     required Set<String> featureSlugs,
+    String? reason,
   }) async {
     final normalizedPoiId = poiId.trim();
 
@@ -908,15 +1249,43 @@ class PoiRepository {
     final normalizedFeatureSlugs = featureSlugs
         .map((slug) => slug.trim())
         .where((slug) => slug.isNotEmpty)
-        .toSet();
+        .toSet()
+        .toList(growable: false);
 
-    await supabase.rpc(
-      'replace_poi_features',
+    final response = await supabase.rpc(
+      'submit_feature_change',
       params: {
         'p_poi_id': normalizedPoiId,
-        'p_feature_slugs': normalizedFeatureSlugs.toList(),
+        'p_feature_slugs': normalizedFeatureSlugs,
+        'p_reason': reason,
       },
     );
+
+    return response as String;
+  }
+
+  Future<List<Map<String, dynamic>>> loadPendingFeatureChanges() async {
+    final response = await supabase
+        .from('change_requests')
+        .select('''
+        id,
+        poi_id,
+        change_type,
+        old_data,
+        new_data,
+        changes,
+        feature_revision,
+        requested_by,
+        requested_at,
+        reason
+      ''')
+        .eq('change_type', 'feature_change')
+        .eq('status', 'pending')
+        .order('requested_at');
+
+    return response
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList(growable: false);
   }
 
   Future<Map<String, int>> loadPoiCountsByCategory({
@@ -957,5 +1326,355 @@ class PoiRepository {
         row['category_slug'].toString():
             (row['poi_count'] as num?)?.toInt() ?? 0,
     };
+  }
+
+  Future<List<String>> loadCategorySlugsForPoi(String poiId) async {
+    final response = await supabase
+        .from('poi_categories_relations')
+        .select('''
+        categories(
+          slug
+        )
+      ''')
+        .eq('poi_id', poiId);
+
+    final slugs = <String>{};
+
+    for (final row in response) {
+      final category = row['categories'];
+
+      if (category is! Map) {
+        continue;
+      }
+
+      final slug = category['slug']?.toString().trim();
+
+      if (slug != null && slug.isNotEmpty) {
+        slugs.add(slug);
+      }
+    }
+
+    return slugs.toList(growable: false);
+  }
+
+
+  Future<String> submitCategoryChange({
+    required String poiId,
+    required List<String> categories,
+    String? reason,
+  }) async {
+    final normalizedPoiId = poiId.trim();
+
+    if (normalizedPoiId.isEmpty) {
+      throw ArgumentError.value(poiId, 'poiId');
+    }
+
+    final normalizedCategories = categories
+        .map((slug) => slug.trim())
+        .where((slug) => slug.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+
+    final response = await supabase.rpc(
+      'submit_category_change',
+      params: {
+        'p_poi_id': normalizedPoiId,
+        'p_category_slugs': normalizedCategories,
+        'p_reason': reason,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> reviewCategoryChange({
+    required String requestId,
+    required bool approve,
+    String? comment,
+  }) async {
+    final normalizedRequestId = requestId.trim();
+
+    if (normalizedRequestId.isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId');
+    }
+
+    final response = await supabase.rpc(
+      'review_category_change',
+      params: {
+        'p_request_id': normalizedRequestId,
+        'p_approve': approve,
+        'p_comment': comment,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<List<Map<String, dynamic>>> loadPendingCategoryChanges() async {
+    final response = await supabase
+        .from('change_requests')
+        .select('''
+        id,
+        poi_id,
+        change_type,
+        old_data,
+        new_data,
+        requested_by,
+        requested_at,
+        reason
+      ''')
+        .eq('change_type', 'category_change')
+        .eq('status', 'pending')
+        .order('requested_at');
+
+    return response
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList(growable: false);
+  }
+
+  Future<String> submitLocationChange({
+    required String poiId,
+    required double lat,
+    required double lon,
+    required double expectedLat,
+    required double expectedLon,
+    String? reason,
+  }) async {
+    final normalizedPoiId = poiId.trim();
+
+    if (normalizedPoiId.isEmpty) {
+      throw ArgumentError.value(poiId, 'poiId');
+    }
+
+    if (!lat.isFinite || lat < -90 || lat > 90) {
+      throw ArgumentError.value(lat, 'lat');
+    }
+
+    if (!lon.isFinite || lon < -180 || lon > 180) {
+      throw ArgumentError.value(lon, 'lon');
+    }
+
+    if (!expectedLat.isFinite ||
+        !expectedLon.isFinite ||
+        expectedLat < -90 ||
+        expectedLat > 90 ||
+        expectedLon < -180 ||
+        expectedLon > 180) {
+      throw ArgumentError('Ungültige ursprüngliche Koordinaten.');
+    }
+
+    final response = await supabase.rpc(
+      'submit_location_change',
+      params: {
+        'p_poi_id': normalizedPoiId,
+        'p_lat': lat,
+        'p_lon': lon,
+        'p_expected_lat': expectedLat,
+        'p_expected_lon': expectedLon,
+        'p_reason': reason,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> reviewLocationChange({
+    required String requestId,
+    required bool approve,
+    String? comment,
+  }) async {
+    final normalizedRequestId = requestId.trim();
+
+    if (normalizedRequestId.isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId');
+    }
+
+    final response = await supabase.rpc(
+      'review_location_change',
+      params: {
+        'p_request_id': normalizedRequestId,
+        'p_approve': approve,
+        'p_comment': comment,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> submitPoiAddition({
+    required String name,
+    required double lat,
+    required double lon,
+    required List<String> categories,
+    String? reason,
+  }) async {
+    final normalizedName = name.trim();
+
+    if (normalizedName.isEmpty) {
+      throw ArgumentError.value(name, 'name');
+    }
+
+    if (!lat.isFinite || lat < -90 || lat > 90) {
+      throw ArgumentError.value(lat, 'lat');
+    }
+
+    if (!lon.isFinite || lon < -180 || lon > 180) {
+      throw ArgumentError.value(lon, 'lon');
+    }
+
+    final normalizedCategories = categories
+        .map((slug) => slug.trim())
+        .where((slug) => slug.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+
+    final response = await supabase.rpc(
+      'submit_poi_addition',
+      params: {
+        'p_name': normalizedName,
+        'p_lat': lat,
+        'p_lon': lon,
+        'p_category_slugs': normalizedCategories,
+        'p_reason': reason,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> reviewPoiAddition({
+    required String requestId,
+    required bool approve,
+    String? comment,
+  }) async {
+    final normalizedRequestId = requestId.trim();
+
+    if (normalizedRequestId.isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId');
+    }
+
+    final response = await supabase.rpc(
+      'review_poi_addition',
+      params: {
+        'p_request_id': normalizedRequestId,
+        'p_approve': approve,
+        'p_comment': comment,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> submitPoiDeletion({
+    required String poiId,
+    String? reason,
+  }) async {
+    final normalizedPoiId = poiId.trim();
+
+    if (normalizedPoiId.isEmpty) {
+      throw ArgumentError.value(poiId, 'poiId');
+    }
+
+    final response = await supabase.rpc(
+      'submit_poi_deletion',
+      params: {'p_poi_id': normalizedPoiId, 'p_reason': reason},
+    );
+
+    return response as String;
+  }
+
+  Future<String> reviewPoiDeletion({
+    required String requestId,
+    required bool approve,
+    String? comment,
+  }) async {
+    final normalizedRequestId = requestId.trim();
+
+    if (normalizedRequestId.isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId');
+    }
+
+    final response = await supabase.rpc(
+      'review_poi_deletion',
+      params: {
+        'p_request_id': normalizedRequestId,
+        'p_approve': approve,
+        'p_comment': comment,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> submitPoiDataChange({
+    required String poiId,
+    required String field,
+    required String operation,
+    required String path,
+    Map<String, dynamic>? value,
+    String? reason,
+  }) async {
+    final normalizedPoiId = poiId.trim();
+    final normalizedField = field.trim();
+    final normalizedOperation = operation.trim();
+    final normalizedPath = path.trim();
+
+    if (normalizedPoiId.isEmpty) {
+      throw ArgumentError.value(poiId, 'poiId');
+    }
+
+    if (!{'articles', 'images'}.contains(normalizedField)) {
+      throw ArgumentError.value(field, 'field');
+    }
+
+    if (!{'add', 'remove'}.contains(normalizedOperation)) {
+      throw ArgumentError.value(operation, 'operation');
+    }
+
+    if (normalizedPath.isEmpty) {
+      throw ArgumentError.value(path, 'path');
+    }
+
+    if (normalizedOperation == 'add' &&
+        (value == null || value['path'] != normalizedPath)) {
+      throw ArgumentError.value(value, 'value');
+    }
+
+    final response = await supabase.rpc(
+      'submit_poi_data_change',
+      params: {
+        'p_poi_id': normalizedPoiId,
+        'p_field': normalizedField,
+        'p_operation': normalizedOperation,
+        'p_path': normalizedPath,
+        'p_value': value,
+        'p_reason': reason,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> reviewPoiDataChange({
+    required String requestId,
+    required bool approve,
+    String? comment,
+  }) async {
+    final normalizedRequestId = requestId.trim();
+
+    if (normalizedRequestId.isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId');
+    }
+
+    final response = await supabase.rpc(
+      'review_poi_data_change',
+      params: {
+        'p_request_id': normalizedRequestId,
+        'p_approve': approve,
+        'p_comment': comment,
+      },
+    );
+
+    return response as String;
   }
 }

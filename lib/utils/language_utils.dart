@@ -421,6 +421,9 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
     case 'guest':
       return "Gast";
 
+    case 'editChangeRequests':
+    return 'Bearbeite Change Requests';
+
 
     default:
       return 'NO TEXT FOUND FOR $textCode';

@@ -6,6 +6,7 @@ import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/poi_drag_provider.dart';
 import 'package:stadtschreiber/provider/poi_repository_provider.dart';
 import 'package:stadtschreiber/provider/selected_poi_provider.dart';
+import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/_editable_list.dart';
 
@@ -93,30 +94,32 @@ class PoiGeometryEditDialog extends ConsumerWidget {
               ),
 
               const SizedBox(height: 16),
-
-              SwitchListTile(
-                tileColor: Colors.transparent,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  getText(
-                    'editGeometryPoints',
-                    languageCode: languageCode,
-                    countryCode: countryCode,
+              if (ref.read(supabaseUserStateProvider).isEditor)
+                SwitchListTile(
+                  tileColor: Colors.transparent,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    getText(
+                      'editGeometryPoints',
+                      languageCode: languageCode,
+                      countryCode: countryCode,
+                    ),
                   ),
+                  value: appState.isPoiGeomEditMode,
+                  onChanged: (newValue) {
+                    ref
+                        .read(appStateProvider.notifier)
+                        .setPoiGeomEditMode(newValue);
+
+                    if (newValue) {
+                      ref
+                          .read(dragPoiProvider.notifier)
+                          .setDragPoi(selectedPoi);
+                    }
+                  },
                 ),
-                value: appState.isPoiGeomEditMode,
-                onChanged: (newValue) {
-                  ref
-                      .read(appStateProvider.notifier)
-                      .setPoiGeomEditMode(newValue);
-
-                  if (newValue) {
-                    ref.read(dragPoiProvider.notifier).setDragPoi(selectedPoi);
-                  }
-                },
-              ),
-
-              const SizedBox(height: 12),
+              if (ref.read(supabaseUserStateProvider).isEditor)
+                const SizedBox(height: 12),
 
               Text(
                 getText(

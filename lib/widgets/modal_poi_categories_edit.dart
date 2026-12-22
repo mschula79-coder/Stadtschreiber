@@ -197,8 +197,7 @@ class _PoiCategoriesEditModalState
                       onPressed: _updatingCategories.isEmpty
                           ? () {
                               Navigator.of(context).pop();
-                              ref.invalidate(localizedCategoriesProvider);
-                        
+
                               ref.invalidate(poiFeaturesProvider);
 
                               ref.invalidate(radiusFilteredPoisProvider);
@@ -280,7 +279,7 @@ class _PoiCategoriesEditModalState
     String categorySlug,
     bool enabled,
   ) async {
-    if (_updatingCategories.contains(categorySlug)) {
+    if (_updatingCategories.isNotEmpty) {
       return;
     }
 
@@ -288,32 +287,50 @@ class _PoiCategoriesEditModalState
       _updatingCategories.add(categorySlug);
     });
 
+    final repository = ref.read(poiRepositoryProvider);
+
+    final updatedPois = <PointOfInterest>[];
+    final failedPois = <String>[];
+
     try {
-      final repository = ref.read(poiRepositoryProvider);
-
-      final updateFutures = <Future<PointOfInterest>>[];
-
       for (final poi in _pois) {
-        final currentCategories = poi.categories ?? const <String>[];
+        final currentCategories = List<String>.from(
+          poi.categories ?? const <String>[],
+        );
 
         final alreadyHasCategory = currentCategories.contains(categorySlug);
 
         if (alreadyHasCategory == enabled) {
-          updateFutures.add(Future<PointOfInterest>.value(poi));
-
+          updatedPois.add(poi);
           continue;
         }
 
-        updateFutures.add(
-          repository.updatePoiCategory(
-            poi: poi,
-            category: categorySlug,
-            enabled: enabled,
-          ),
-        );
-      }
+        final updatedCategories = <String>{...currentCategories};
 
-      final updatedPois = await Future.wait(updateFutures);
+        if (enabled) {
+          updatedCategories.add(categorySlug);
+        } else {
+          updatedCategories.remove(categorySlug);
+        }
+
+        try {
+          await repository.submitCategoryChange(
+            poiId: poi.id,
+            categories: updatedCategories.toList(growable: false),
+          );
+
+          final updatedPoi = poi.copyWith(
+            categories: updatedCategories.toList(growable: false),
+          );
+
+          updatedPois.add(updatedPoi);
+
+        } catch (error) {
+
+          failedPois.add(poi.name);
+          updatedPois.add(poi);
+        }
+      }
 
       if (!mounted) {
         return;
@@ -337,6 +354,24 @@ class _PoiCategoriesEditModalState
 
       if (updatedPois.length > 1) {
         ref.read(poiSelectionProvider.notifier).setAll(updatedPois);
+      }
+
+      ref.invalidate(poiFeaturesProvider);
+      ref.invalidate(radiusFilteredPoisProvider);
+      ref.invalidate(poisForCategoriesProvider);
+      ref.invalidate(poiCountsByCategoryProvider);
+
+      if (failedPois.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Kategorieänderung fehlgeschlagen für '
+              '${failedPois.length} POIs: '
+              '${failedPois.join(', ')}',
+            ),
+            duration: const Duration(seconds: 6),
+          ),
+        );
       }
     } finally {
       if (mounted) {
@@ -433,7 +468,9 @@ class _PoiCategoryNodeTile extends StatelessWidget {
       checkboxValue = null;
     }
 
-    final isUpdating = updatingCategories.contains(categorySlug);
+    final isUpdating = updatingCategories.isNotEmpty;
+
+    final isCurrentCategoryUpdating = updatingCategories.contains(categorySlug);
 
     return CheckboxListTile(
       value: checkboxValue,
@@ -449,7 +486,8 @@ class _PoiCategoryNodeTile extends StatelessWidget {
           children: [
             Flexible(child: Text(node.label)),
             const SizedBox(width: 6),
-            if (isUpdating)
+            if (isCurrentCategoryUpdating)
+
               const SizedBox(
                 width: 18,
                 height: 18,

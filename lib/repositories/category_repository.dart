@@ -127,19 +127,38 @@ class CategoryRepository {
   Future<void> deleteCategory(String slug) async {
     final supabase = Supabase.instance.client;
 
-    final poisUsingCategory = await supabase
-        .from('pois')
-        .select('categories')
-        .overlaps('categories', [slug])
+    final normalizedSlug = slug.trim();
+
+    if (normalizedSlug.isEmpty) {
+      throw ArgumentError.value(slug, 'slug');
+    }
+
+    final category = await supabase
+        .from('categories')
+        .select('id')
+        .eq('slug', normalizedSlug)
+        .maybeSingle();
+
+    if (category == null) {
+      return;
+    }
+
+    final categoryId = category['id'] as String;
+
+    final relations = await supabase
+        .from('poi_categories_relations')
+        .select('poi_id')
+        .eq('category_id', categoryId)
         .limit(1);
 
-    if ((poisUsingCategory as List).isNotEmpty) {
+    if (relations.isNotEmpty) {
       throw Exception(
-        'Es existieren POIs mit dieser Kategorie. Die Kategorie kann nicht gelöscht werden.',
+        'Es existieren POIs mit dieser Kategorie. '
+        'Die Kategorie kann nicht gelöscht werden.',
       );
     }
 
-    await supabase.from('categories').delete().eq('slug', slug);
+    await supabase.from('categories').delete().eq('id', categoryId);
   }
 
   Future<List<CategoryDto>> childrenForParentId(String parentId) async {
@@ -224,34 +243,24 @@ class CategoryRepository {
   }) async {
     final supabase = Supabase.instance.client;
 
-    if (parentId == childId) {
-      throw Exception(
-        'Eine Kategorie kann nicht von sich selbst entfernt werden.',
-      );
+    final normalizedParentId = parentId.trim();
+    final normalizedChildId = childId.trim();
+
+    if (normalizedParentId.isEmpty || normalizedChildId.isEmpty) {
+      throw ArgumentError('Ungültige Kategorie-ID.');
     }
 
-    // Prüfen, ob die Relation existiert
-    final existing = await supabase
-        .from('category_relations')
-        .select('parent_id, child_id')
-        .eq('parent_id', parentId)
-        .eq('child_id', childId)
-        .limit(1);
-
-    if ((existing as List).isEmpty) {
-      throw Exception('Die Relation existiert nicht.');
-    }
-
-    // Löschen der Relation
-    final response = await supabase
+    final deletedRows = await supabase
         .from('category_relations')
         .delete()
-        .eq('parent_id', parentId)
-        .eq('child_id', childId);
+        .eq('parent_id', normalizedParentId)
+        .eq('child_id', normalizedChildId)
+        .select('parent_id, child_id');
 
-    // Optional: Fehlerbehandlung falls Supabase einen Fehler zurückgibt
-    if (response == null) {
-      throw Exception('Fehler beim Löschen der Relation.');
+    if (deletedRows.isEmpty) {
+      throw StateError(
+        'Die Kategoriebeziehung existiert nicht oder konnte nicht gelöscht werden.',
+      );
     }
   }
 

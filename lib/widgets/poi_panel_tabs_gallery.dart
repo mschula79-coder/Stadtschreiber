@@ -10,6 +10,7 @@ import 'package:stadtschreiber/widgets/_editable_list.dart';
 import 'package:stadtschreiber/widgets/modal_image_edit.dart';
 import 'package:stadtschreiber/widgets/modal_poi_photo_gallery.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 class PoiPanelGalleryTab extends ConsumerWidget {
   const PoiPanelGalleryTab({super.key});
 
@@ -20,7 +21,6 @@ class PoiPanelGalleryTab extends ConsumerWidget {
     final username = user.username;
     final panelHeight = ref.read(appStateProvider).panelHeight;
     final isLocalGuide = user.isLocalGuide;
-    final isEditor = user.isEditor;
 
     final isEditModeEnabled =
         ref.watch(appStateProvider).isPoiEditMode && isLocalGuide;
@@ -44,6 +44,7 @@ class PoiPanelGalleryTab extends ConsumerWidget {
             // Featured image
             if (selectedPoi.featuredImageUrl == null ||
                 selectedPoi.featuredImageUrl!.isEmpty) ...[
+                  Text(selectedPoi.featuredImageUrl??'null'),
               SizedBox.shrink(),
             ] else ...[
               GestureDetector(
@@ -56,20 +57,51 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                 child: FutureBuilder<Size>(
                   future: getImageSize(selectedPoi.featuredImageUrl!),
                   builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
+                    if (snapshot.hasError) {
+                     
+
                       return SizedBox(
+                        height: 200,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.broken_image_outlined, size: 40),
+                              const SizedBox(height: 8),
+                              const Text('Bild konnte nicht geladen werden'),
+                              const SizedBox(height: 8),
+                              Text(
+                                snapshot.error.toString(),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    if (!snapshot.hasData) {
+                      return const SizedBox(
                         height: 200,
                         child: Center(child: CircularProgressIndicator()),
                       );
                     }
 
                     final size = snapshot.data!;
+
+                    if (size.width <= 0 || size.height <= 0) {
+                      return const SizedBox(
+                        height: 200,
+                        child: Center(child: Text('Ungültige Bildabmessungen')),
+                      );
+                    }
+
                     final aspectRatio = size.width / size.height;
                     final isPortrait = size.height > size.width;
 
                     return Column(
                       children: [
-                        // Bildcontainer
                         ConstrainedBox(
                           constraints: BoxConstraints(
                             maxHeight: isPortrait
@@ -84,11 +116,20 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                                 selectedPoi.featuredImageUrl!,
                                 fit: BoxFit.cover,
                                 alignment: Alignment.topCenter,
+                                errorBuilder: (context, error, stackTrace) {
+                                 
+
+                                  return const Center(
+                                    child: Icon(
+                                      Icons.broken_image_outlined,
+                                      size: 40,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ),
                         ),
-
                         const SizedBox(height: 15),
                       ],
                     );
@@ -116,22 +157,43 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                     ),
                   );
 
-                  if (newEntry != null) {
-                    final currentPoi = ref.read(selectedPoiProvider)!;
-
-                    final updatedImages = [...currentPoi.images, newEntry];
-
-                    ref
-                        .read(poiRepositoryProvider)
-                        .updatePoiDataInSupabase(
-                          id: currentPoi.id,
-                          images: updatedImages,
-                        );
-
-                    ref
-                        .read(selectedPoiProvider.notifier)
-                        .setPoi(currentPoi.copyWith(images: updatedImages));
+                  if (newEntry == null) {
+                    return null;
                   }
+
+                  final currentPoi = ref.read(selectedPoiProvider);
+
+                  if (currentPoi == null) {
+                    throw StateError('Kein POI ausgewählt.');
+                  }
+
+                  final path = newEntry.url.trim();
+
+                  if (path.isEmpty) {
+                    throw StateError('Das Bild besitzt keinen gültigen Pfad.');
+                  }
+
+                  final imageData = Map<String, dynamic>.from(
+                    newEntry.toJson(),
+                  );
+
+                  imageData['path'] = path;
+
+                  await ref
+                      .read(poiRepositoryProvider)
+                      .submitPoiDataChange(
+                        poiId: currentPoi.id,
+                        field: 'images',
+                        operation: 'add',
+                        path: path,
+                        value: imageData,
+                      );
+
+                  final updatedImages = [...currentPoi.images, newEntry];
+
+                  ref
+                      .read(selectedPoiProvider.notifier)
+                      .setPoi(currentPoi.copyWith(images: updatedImages));
 
                   return newEntry;
                 },
@@ -150,39 +212,94 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                     ),
                   );
 
-                  if (updatedEntry != null) {
-                    final currentPoi = ref.read(selectedPoiProvider)!;
-
-                    final updatedImages = currentPoi.images.map((img) {
-                      return img.url == entry.url ? updatedEntry : img;
-                    }).toList();
-
-                    ref
-                        .read(poiRepositoryProvider)
-                        .updatePoiDataInSupabase(
-                          id: currentPoi.id,
-                          images: updatedImages,
-                        );
-
-                    ref
-                        .read(selectedPoiProvider.notifier)
-                        .setPoi(currentPoi.copyWith(images: updatedImages));
+                  if (updatedEntry == null) {
+                    return null;
                   }
+
+                  final currentPoi = ref.read(selectedPoiProvider);
+
+                  if (currentPoi == null) {
+                    throw StateError('Kein POI ausgewählt.');
+                  }
+
+                  final oldPath = entry.url.trim();
+                  final newPath = updatedEntry.url.trim();
+
+                  if (oldPath.isEmpty || newPath.isEmpty) {
+                    throw StateError('Ungültiger Bildpfad.');
+                  }
+
+                  final oldData = Map<String, dynamic>.from(entry.toJson());
+
+                  final newData = Map<String, dynamic>.from(
+                    updatedEntry.toJson(),
+                  );
+
+                  oldData['path'] = oldPath;
+                  newData['path'] = newPath;
+
+                  if (oldData == newData) {
+                    return entry;
+                  }
+
+                  final repository = ref.read(poiRepositoryProvider);
+
+                  await repository.submitPoiDataChange(
+                    poiId: currentPoi.id,
+                    field: 'images',
+                    operation: 'remove',
+                    path: oldPath,
+                  );
+
+                  await repository.submitPoiDataChange(
+                    poiId: currentPoi.id,
+                    field: 'images',
+                    operation: 'add',
+                    path: newPath,
+                    value: newData,
+                  );
+
+                  final updatedImages = currentPoi.images
+                      .map((image) {
+                        return image.url == entry.url ? updatedEntry : image;
+                      })
+                      .toList(growable: false);
+
+                  ref
+                      .read(selectedPoiProvider.notifier)
+                      .setPoi(currentPoi.copyWith(images: updatedImages));
 
                   return updatedEntry;
                 },
-                // TODO Löschvormerkung
                 onDelete: (entry) async {
-                  final updated = [...selectedPoi.images]..remove(entry);
-                  ref
+                  final currentPoi = ref.read(selectedPoiProvider);
+
+                  if (currentPoi == null) {
+                    throw StateError('Kein POI ausgewählt.');
+                  }
+
+                  final path = entry.url.trim();
+
+                  if (path.isEmpty) {
+                    throw StateError('Das Bild besitzt keinen gültigen Pfad.');
+                  }
+
+                  await ref
                       .read(poiRepositoryProvider)
-                      .updatePoiDataInSupabase(
-                        id: selectedPoi.id,
-                        images: updated,
+                      .submitPoiDataChange(
+                        poiId: currentPoi.id,
+                        field: 'images',
+                        operation: 'remove',
+                        path: path,
                       );
+
+                  final updatedImages = currentPoi.images
+                      .where((image) => image.url != entry.url)
+                      .toList(growable: false);
+
                   ref
                       .read(selectedPoiProvider.notifier)
-                      .setPoi(selectedPoi.copyWith(images: updated));
+                      .setPoi(currentPoi.copyWith(images: updatedImages));
                 },
                 itemBuilder: (entry) {
                   return Padding(

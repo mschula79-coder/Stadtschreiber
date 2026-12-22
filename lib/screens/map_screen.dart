@@ -135,7 +135,7 @@ class MapScreenState extends ConsumerState<MapScreen> {
     final bool isDraggingPoi = dragPoiState.dragPoi != null;
 
     final user = ref.watch(supabaseUserStateProvider);
-  
+
     final isPoiGeomEditMode = appState.isPoiGeomEditMode;
     final isPoiEditMode = appState.isPoiEditMode;
 
@@ -545,7 +545,7 @@ class MapScreenState extends ConsumerState<MapScreen> {
                       countryCode: countryCode,
                     ),
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     final dragPoi = ref.read(dragPoiProvider).dragPoi;
                     if (dragPoi == null) return;
 
@@ -553,6 +553,13 @@ class MapScreenState extends ConsumerState<MapScreen> {
 
                     ref.read(selectedPoiProvider.notifier).setPoi(dragPoi);
                     poiRepository.updatePoiGeomInSupabase(dragPoi);
+                    await poiRepository.submitLocationChange(
+                      poiId: dragPoi.id,
+                      lat: dragPoi.location.lat,
+                      lon: dragPoi.location.lon,
+                      expectedLat: selectedPoi!.location.lat,
+                      expectedLon: selectedPoi.location.lon,
+                    );
 
                     maplibre.MapGestures.all();
                     ref.invalidate(visiblePoisProvider);

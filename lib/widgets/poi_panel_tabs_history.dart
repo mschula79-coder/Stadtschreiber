@@ -15,7 +15,6 @@ class PoiPanelHistoryTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedPoi = ref.watch(selectedPoiProvider);
     final isLocalGuide = ref.watch(supabaseUserStateProvider).isLocalGuide;
-    final isEditor = ref.watch(supabaseUserStateProvider).isEditor;
 
     final isEditModeEnabled =
         ref.watch(appStateProvider).isPoiEditMode && isLocalGuide;
@@ -95,7 +94,6 @@ class PoiPanelHistoryTab extends ConsumerWidget {
                     return updatedEntry;
                   },
                   onDelete: (entry) async {
-                    // TODO Löschvormerkung
                     final updated = [...historyEntries]..remove(entry);
                     ref
                         .read(poiRepositoryProvider)

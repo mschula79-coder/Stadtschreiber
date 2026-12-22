@@ -7,6 +7,7 @@ import 'package:stadtschreiber/provider/app_state_provider.dart';
 import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/provider/user_profile_repository_provider.dart';
+import 'package:stadtschreiber/screens/change_requests_screen.dart';
 import 'package:stadtschreiber/screens/osm_poi_import_screen.dart';
 import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/_icon_getter.dart';
@@ -49,6 +50,7 @@ class UserActionsBar extends ConsumerWidget {
           // Guest: return to welcome screen, register as local guide, language, changeStyle
           // User: logout, register as local guide, language, settings, changeStyle
           // LocalGuide, Editor: logout, language, settings, changeStyle
+          // Editor, Admin: Change Requests
           // > Admin: logout, language, settings, adminUI, changeStyle
           // Logout button
 
@@ -179,6 +181,29 @@ class UserActionsBar extends ConsumerWidget {
                 );
               },
               child: const Icon(Icons.settings),
+            ),
+
+          if (appUser.isEditor)
+            FloatingActionButton(
+              heroTag: 'changeRequests',
+              tooltip: getText(
+                'editChangeRequests',
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
+              mini: true,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const ChangeRequestsScreen(),
+                  ),
+                );
+              },
+              child: Icon(
+                isAdminViewEnabled
+                    ? Icons.admin_panel_settings
+                    : Icons.admin_panel_settings_outlined,
+              ),
             ),
 
           if (appUser.isAdmin)
@@ -400,7 +425,11 @@ class _SettingsSheet extends ConsumerWidget {
         ? 'Local Guide'
         : user.isUser
         ? getText('user', languageCode: languageCode, countryCode: countryCode)
-        : getText('guest', languageCode: languageCode, countryCode: countryCode);
+        : getText(
+            'guest',
+            languageCode: languageCode,
+            countryCode: countryCode,
+          );
 
     return SafeArea(
       child: Padding(

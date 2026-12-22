@@ -550,7 +550,7 @@ class _PoiCategorySelectionState extends ConsumerState<PoiCategorySelection> {
       ),
     );
 
-    final isAdmin = ref.read(supabaseUserStateProvider).isAdmin;    
+    final isLocalGuide = ref.read(supabaseUserStateProvider).isLocalGuide;    
 
     final poiCount = poiCounts[categorySlug];
 
@@ -569,7 +569,7 @@ class _PoiCategorySelectionState extends ConsumerState<PoiCategorySelection> {
     }
 
     Widget buildCount() {
-      if (!isAdmin) {
+      if (!isLocalGuide) {
         return const SizedBox.shrink();
       }
 

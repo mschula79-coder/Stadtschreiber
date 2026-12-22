@@ -64,13 +64,42 @@ class PoiPanelArticlesTab extends ConsumerWidget {
 
                 final checkedEntry = await _checkArticleEmbed(newEntry);
 
-                final updated = <ArticleEntry>[...articles, checkedEntry];
+                final currentPoi = ref.read(selectedPoiProvider);
 
-                await _saveArticles(
-                  ref: ref,
-                  poi: selectedPoi,
-                  articles: updated,
+                if (currentPoi == null) {
+                  throw StateError('Kein POI ausgewählt.');
+                }
+
+                final path = checkedEntry.url.trim();
+
+                if (path.isEmpty) {
+                  throw StateError('Der Artikel besitzt keine gültige URL.');
+                }
+
+                final articleData = Map<String, dynamic>.from(
+                  checkedEntry.toJson(),
                 );
+
+                articleData['path'] = path;
+
+                await ref
+                    .read(poiRepositoryProvider)
+                    .submitPoiDataChange(
+                      poiId: currentPoi.id,
+                      field: 'articles',
+                      operation: 'add',
+                      path: path,
+                      value: articleData,
+                    );
+
+                final updatedArticles = <ArticleEntry>[
+                  ...currentPoi.articles,
+                  checkedEntry,
+                ];
+
+                ref
+                    .read(selectedPoiProvider.notifier)
+                    .setPoi(currentPoi.copyWith(articles: updatedArticles));
 
                 return checkedEntry;
               },
@@ -106,41 +135,104 @@ class PoiPanelArticlesTab extends ConsumerWidget {
                   );
                 }
 
-                final updated = List<ArticleEntry>.from(articles);
+                final currentPoi = ref.read(selectedPoiProvider);
 
-                final index = _findArticleIndex(updated, entry);
+                if (currentPoi == null) {
+                  throw StateError('Kein POI ausgewählt.');
+                }
+
+                final updatedArticles = List<ArticleEntry>.from(
+                  currentPoi.articles,
+                );
+
+                final index = _findArticleIndex(updatedArticles, entry);
 
                 if (index < 0) {
                   return null;
                 }
 
-                updated[index] = checkedEntry;
+                final oldPath = entry.url.trim();
+                final newPath = checkedEntry.url.trim();
 
-                await _saveArticles(
-                  ref: ref,
-                  poi: selectedPoi,
-                  articles: updated,
+                if (oldPath.isEmpty || newPath.isEmpty) {
+                  throw StateError('Ungültige Artikel-URL.');
+                }
+
+                final oldData = Map<String, dynamic>.from(entry.toJson());
+
+                final newData = Map<String, dynamic>.from(
+                  checkedEntry.toJson(),
                 );
+
+                oldData['path'] = oldPath;
+                newData['path'] = newPath;
+
+                if (oldData.toString() == newData.toString()) {
+                  return entry;
+                }
+
+                final repository = ref.read(poiRepositoryProvider);
+
+                await repository.submitPoiDataChange(
+                  poiId: currentPoi.id,
+                  field: 'articles',
+                  operation: 'remove',
+                  path: oldPath,
+                );
+
+                await repository.submitPoiDataChange(
+                  poiId: currentPoi.id,
+                  field: 'articles',
+                  operation: 'add',
+                  path: newPath,
+                  value: newData,
+                );
+
+                updatedArticles[index] = checkedEntry;
+
+                ref
+                    .read(selectedPoiProvider.notifier)
+                    .setPoi(currentPoi.copyWith(articles: updatedArticles));
 
                 return checkedEntry;
               },
               onDelete: (entry) async {
-                // TODO Löschvormerkung
-                final updated = List<ArticleEntry>.from(articles);
+                final currentPoi = ref.read(selectedPoiProvider);
 
-                final index = _findArticleIndex(updated, entry);
+                if (currentPoi == null) {
+                  throw StateError('Kein POI ausgewählt.');
+                }
+
+                final updatedArticles = List<ArticleEntry>.from(
+                  currentPoi.articles,
+                );
+
+                final index = _findArticleIndex(updatedArticles, entry);
 
                 if (index < 0) {
                   return;
                 }
 
-                updated.removeAt(index);
+                final path = entry.url.trim();
 
-                await _saveArticles(
-                  ref: ref,
-                  poi: selectedPoi,
-                  articles: updated,
-                );
+                if (path.isEmpty) {
+                  throw StateError('Der Artikel besitzt keine gültige URL.');
+                }
+
+                await ref
+                    .read(poiRepositoryProvider)
+                    .submitPoiDataChange(
+                      poiId: currentPoi.id,
+                      field: 'articles',
+                      operation: 'remove',
+                      path: path,
+                    );
+
+                updatedArticles.removeAt(index);
+
+                ref
+                    .read(selectedPoiProvider.notifier)
+                    .setPoi(currentPoi.copyWith(articles: updatedArticles));
               },
               itemBuilder: (entry) {
                 final metadata = <String>[];

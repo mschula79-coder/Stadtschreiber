@@ -22,7 +22,7 @@ class ArticleEntry {
 
     return ArticleEntry(
       title: json['title']?.toString() ?? '',
-      url: json['url']?.toString() ?? '',
+      url: json['path']?.toString() ?? '',
       source: json['source']?.toString() ?? '',
       date: rawDate == null || rawDate.isEmpty
           ? null
@@ -36,7 +36,7 @@ class ArticleEntry {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'title': title,
-      'url': url,
+      'path': url,
       'source': source,
       'date': date?.toIso8601String(),
       'canEmbed': canEmbed,

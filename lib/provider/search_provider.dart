@@ -101,25 +101,39 @@ final searchResultsProvider = Provider.autoDispose.family<
     rawSearchResultsProvider(params),
   );
 
-  final correctedCamera = ref.watch(
-    cameraPositionPanelCorrectedProvider,
-  );
-
   return searchResults.whenData((pois) {
+    
+
     if (pois.length < 2) {
       return pois;
     }
 
-    final distances = <PointOfInterest, double>{};
+    final correctedCamera = ref.read(
+      cameraPositionPanelCorrectedProvider,
+    );
+
+    final distances = <String, double>{};
 
     for (final poi in pois) {
-      distances[poi] = geoDistanceMeters(
+      final lat = poi.location.lat;
+      final lon = poi.location.lon;
+
+      if (!lat.isFinite || !lon.isFinite) {
+        distances[poi.id] = double.infinity;
+        continue;
+      }
+
+      final distance = geoDistanceMeters(
         Geographic(
-          lon: poi.location.lon,
-          lat: poi.location.lat,
+          lon: lon,
+          lat: lat,
         ),
         correctedCamera,
       );
+
+      distances[poi.id] = distance.isFinite
+          ? distance
+          : double.infinity;
     }
 
     final sortedPois = List<PointOfInterest>.from(
@@ -128,15 +142,14 @@ final searchResultsProvider = Provider.autoDispose.family<
 
     sortedPois.sort((first, second) {
       final firstDistance =
-          distances[first] ?? double.infinity;
+          distances[first.id] ?? double.infinity;
 
       final secondDistance =
-          distances[second] ?? double.infinity;
+          distances[second.id] ?? double.infinity;
 
-      return firstDistance.compareTo(
-        secondDistance,
-      );
+      return firstDistance.compareTo(secondDistance);
     });
+
 
     return List<PointOfInterest>.unmodifiable(
       sortedPois,

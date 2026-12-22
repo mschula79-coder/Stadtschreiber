@@ -20,6 +20,7 @@ class PoiFeaturesEditDialog extends StatefulWidget {
 
 class _PoiFeaturesEditDialogState extends State<PoiFeaturesEditDialog> {
   late Set<String> _selectedFeatureSlugs;
+  late Set<String> _originalFeatureSlugs;
 
   @override
   void initState() {
@@ -28,6 +29,8 @@ class _PoiFeaturesEditDialogState extends State<PoiFeaturesEditDialog> {
     _selectedFeatureSlugs = <String>{};
 
     _collectSelectedLeaves(widget.featureTree);
+
+    _originalFeatureSlugs = Set<String>.from(_selectedFeatureSlugs);
   }
 
   void _collectSelectedLeaves(List<PoiFeatureNode> nodes) {
@@ -40,6 +43,20 @@ class _PoiFeaturesEditDialogState extends State<PoiFeaturesEditDialog> {
         _collectSelectedLeaves(node.children);
       }
     }
+  }
+
+  bool get _hasChanges {
+    return !_selectedFeatureSlugs.containsAll(_originalFeatureSlugs) ||
+        !_originalFeatureSlugs.containsAll(_selectedFeatureSlugs);
+  }
+
+  void _save() {
+    if (!_hasChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    Navigator.of(context).pop(Set<String>.unmodifiable(_selectedFeatureSlugs));
   }
 
   @override
@@ -130,11 +147,7 @@ class _PoiFeaturesEditDialogState extends State<PoiFeaturesEditDialog> {
                       child: const Text('Abbrechen'),
                     ),
                     FilledButton.icon(
-                      onPressed: () {
-                        Navigator.of(
-                          context,
-                        ).pop(Set<String>.unmodifiable(_selectedFeatureSlugs));
-                      },
+                      onPressed: _hasChanges ? _save : null,
                       icon: const Icon(Icons.save),
                       label: const Text('Speichern'),
                     ),
