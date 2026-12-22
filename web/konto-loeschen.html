@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de-CH">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Löschung deines Stadtschreiber-Kontos und der zugehörigen personenbezogenen Daten beantragen.">
+<title>Konto löschen | Stadtschreiber</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172e32;background:#f5f8f7}*{box-sizing:border-box}body{margin:0}header{background:#123c40;color:#fff;padding:22px max(22px,calc((100vw - 920px)/2))}header a{color:inherit;text-decoration:none;font-weight:750;letter-spacing:.02em;font-size:1.25rem}main{max-width:920px;margin:0 auto;padding:44px 20px 65px}.eyebrow{color:#21746a;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.76rem}h1{font-size:clamp(2rem,5vw,3.15rem);line-height:1.12;margin:12px 0 20px}h2{font-size:1.35rem;margin:0 0 14px}p,li{line-height:1.65}p{margin:0 0 14px}.intro{font-size:1.1rem;max-width:700px;color:#466064}.card{background:#fff;border:1px solid #dce8e5;border-radius:20px;padding:clamp(22px,4vw,36px);margin-top:28px;box-shadow:0 8px 28px #123c4010}.steps{padding-left:24px}.steps li{padding:0 0 10px 5px}.notice{border-left:4px solid #238577;background:#eaf5f1;padding:15px 18px;border-radius:0 10px 10px 0;margin:20px 0}.action{display:inline-block;background:#116b61;color:white;text-decoration:none;font-weight:700;border-radius:12px;padding:15px 22px;margin:10px 0 5px}.action:hover,.action:focus-visible{background:#084b45}.action:focus-visible,a:focus-visible{outline:3px solid #f2ab39;outline-offset:3px}.muted{font-size:.93rem;color:#52696b}[hidden]{display:none!important}.setup{border:1px dashed #bb7921;background:#fff8e9;padding:14px 18px;border-radius:10px;color:#604419}footer{border-top:1px solid #dce8e5;text-align:center;padding:25px 20px;color:#52696b;font-size:.92rem}@media(prefers-color-scheme:dark){:root{background:#102124;color:#eaf3f1}.intro,.muted,footer{color:#b9ceca}.card{background:#193034;border-color:#335056}.eyebrow{color:#8edacb}.notice{background:#20453e}.setup{background:#3c3120;color:#ffe3aa;border-color:#bd9551}footer{border-color:#335056}}
+</style>
+</head>
+<body>
+<header><a href="/" aria-label="Stadtschreiber Startseite">Stadtschreiber</a></header>
+<main>
+<p class="eyebrow">Datenschutz &amp; Benutzerkonto</p>
+<h1>Stadtschreiber-Konto löschen</h1>
+<p class="intro">Du möchtest dein Benutzerkonto bei Stadtschreiber nicht mehr verwenden? Hier erfährst du, wie du die Löschung deines Kontos und der damit verbundenen personenbezogenen Daten beantragen kannst, auch wenn du die App bereits deinstalliert hast.</p>
+<section class="card" aria-labelledby="request-title">
+<h2 id="request-title">Löschung beantragen</h2>
+<ol class="steps"><li>Öffne über die Schaltfläche unten eine neue E-Mail.</li><li>Schreibe uns von der E-Mail-Adresse, die du für dein Stadtschreiber-Konto verwendest. Falls du diese Adresse nicht mehr nutzen kannst, beschreibe das kurz.</li><li>Wir prüfen deine Anfrage und klären bei Bedarf deine Identität, bevor wir das Konto löschen.</li></ol>
+<div class="setup" role="note"><strong>Hinweis zur Einrichtung:</strong> Die Kontaktadresse muss vor der Veröffentlichung im HTML-Code bei <code>CONTACT_EMAIL</code> hinterlegt werden. Bis dahin kann über diese Vorlage kein Antrag versendet werden.</div>
+<a class="action" id="request-link" href="#" aria-disabled="true">Löschung per E-Mail beantragen</a>
+<p class="muted" id="email-hint" aria-live="polite">Die Kontaktadresse ist noch nicht eingerichtet.</p>
+</section>
+<section class="card" aria-labelledby="data-title">
+<h2 id="data-title">Welche Daten sind betroffen?</h2>
+<p>Dein Antrag betrifft dein Stadtschreiber-Benutzerkonto und die damit verknüpften personenbezogenen Daten, beispielsweise deine Anmelde- und Profildaten sowie persönliche Einstellungen und gespeicherte Listen, soweit vorhanden.</p>
+<p>Bei öffentlich beigetragenen Inhalten wie POI-Beschreibungen, Bildern und Änderungshistorien prüfen wir, welche Daten personenbezogen sind und gelöscht oder anonymisiert werden müssen. Daten, die aus rechtlich zulässigen Gründen aufbewahrt werden müssen, können davon ausgenommen sein.</p>
+<p class="muted">Die konkrete Löschung erfolgt erst nach Prüfung und Bearbeitung deiner Anfrage. Das Absenden einer E-Mail löscht das Konto nicht unmittelbar.</p>
+</section>
+<section class="card" aria-labelledby="help-title">
+<h2 id="help-title">Fragen zum Ablauf?</h2>
+<p>Nutze denselben Kontaktweg, wenn du Fragen zur Kontolöschung hast oder Unterstützung benötigst. Bitte sende keine Passwörter oder Ausweisdokumente unaufgefordert per E-Mail.</p>
+</section>
+</main>
+<footer>Stadtschreiber · Konto- und Datenlöschung</footer>
+<script>
+(()=>{const CONTACT_EMAIL='stadtschreiber.basel@gmail.com';const link=document.getElementById('request-link');const hint=document.getElementById('email-hint');const email=CONTACT_EMAIL.trim();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){const subject=encodeURIComponent('Stadtschreiber: Antrag auf Konto- und Datenlöschung');const body=encodeURIComponent('Guten Tag\n\nIch beantrage die Löschung meines Stadtschreiber-Kontos und der damit verbundenen personenbezogenen Daten.\n\nRegistrierte E-Mail-Adresse: \n\nFreundliche Grüsse');link.href=`mailto:${email}?subject=${subject}&body=${body}`;link.removeAttribute('aria-disabled');document.querySelector('.setup').hidden=true;hint.textContent=`Kontakt: ${email}`;}else{link.addEventListener('click',e=>e.preventDefault());link.style.opacity='.55';link.style.cursor='not-allowed';}})();
+</script>
+</body>
+</html>
