@@ -199,11 +199,7 @@ class UserActionsBar extends ConsumerWidget {
                   ),
                 );
               },
-              child: Icon(
-                isAdminViewEnabled
-                    ? Icons.admin_panel_settings
-                    : Icons.admin_panel_settings_outlined,
-              ),
+              child: Icon(Icons.change_circle),
             ),
 
           if (appUser.isAdmin)

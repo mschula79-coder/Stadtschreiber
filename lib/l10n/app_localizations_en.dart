@@ -666,7 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerTooltip =>
-      'Register as a User or Local Guide.\n\nUsers can create their own favorites lists.\n\nLocal Guides also share their favorite places with the community,\n\nwrite reviews, and contribute photos and information.';
+      'Register as a User or Local Guide.\n\nUsers can create their own favorites lists.\n\nLocal Guides also share their favorite places with the community,\nwrite reviews, and contribute photos and information.';
 
   @override
   String get selectLanguage => 'Select language';

@@ -671,7 +671,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get registerTooltip =>
-      'Registriere dich als User oder Local Guide.\n\nUser können eigene Favoritenlisten erstellen.\n\nLocal Guides teilen zusätzlich ihre Lieblingsorte mit der Community,\n\nerstellen Bewertungen und können Fotos und Informationen beitragen.';
+      'Registriere dich als User oder Local Guide.\n\nUser können eigene Favoritenlisten erstellen.\n\nLocal Guides teilen zusätzlich ihre Lieblingsorte mit der Community,\nerstellen Bewertungen und können Fotos und Informationen beitragen.';
 
   @override
   String get selectLanguage => 'Sprache auswählen';
@@ -1379,7 +1379,7 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get registerTooltip =>
-      'Registrier di als Benutzer oder Local Guide.\n\nAls Benutzer kasch eigeni Favoritelischte erstelle.\n\nAls Local Guide kasch zusätzlich dini Lieblingsört mit dr Community teile,\n\nBewertige schryybe und Föteli und Informatione byytrage.';
+      'Registrier di als Benutzer oder Local Guide.\n\nAls Benutzer kasch eigeni Favoritelischte erstelle.\n\nAls Local Guide kasch zusätzlich dini Lieblingsört mit dr Community teile,\nBewertige schryybe und Föteli und Informatione byytrage.';
 
   @override
   String get selectLanguage => 'Sprooch uswähle';

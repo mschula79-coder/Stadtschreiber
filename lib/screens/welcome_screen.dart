@@ -335,105 +335,117 @@ class WelcomeScreen extends ConsumerWidget {
 
                         const SizedBox(height: 20),
 
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          spacing: 8,
-                          children: [
-                            // About
-                            SizedBox(width: 10),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.primary,
-                                foregroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.onPrimary,
-                              ),
-                              onPressed: () {
-                                AboutModal.open(context, baseUrl: aboutUrl);
-                              },
-                              child: Text(
-                                getText(
-                                  'aboutus',
-                                  languageCode: languageCode,
-                                  countryCode: countryCode,
+                        Padding(
+                          padding: const EdgeInsets.only(right: 48),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                  ),
+                                  onPressed: () {
+                                    AboutModal.open(context, baseUrl: aboutUrl);
+                                  },
+                                  child: Text(
+                                    getText(
+                                      'aboutus',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ),
-                            ),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.primary,
-                                foregroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.onPrimary,
-                              ),
-                              onPressed: () {
-                                AboutModal.open(
-                                  context,
-                                  baseUrl: becomeTesterUrl,
-                                );
-                              },
-                              child: Text(
-                                getText(
-                                  'becomeTester',
-                                  languageCode: languageCode,
-                                  countryCode: countryCode,
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                  ),
+                                  onPressed: () {
+                                    AboutModal.open(
+                                      context,
+                                      baseUrl: becomeTesterUrl,
+                                    );
+                                  },
+                                  child: Text(
+                                    getText(
+                                      'becomeTester',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          spacing: 8,
-                          children: [
-                            SizedBox(width: 10),
-
-                            OutlinedButton(
-                              onPressed: () {
-                                PdfModal.open(
-                                  context,
-                                  url: dataProtectionUrl,
-                                  title: getText(
-                                    'dataProtectionStatement',
-                                    languageCode: languageCode,
-                                    countryCode: countryCode,
+                        const SizedBox(height: 8),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 48),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    PdfModal.open(
+                                      context,
+                                      url: dataProtectionUrl,
+                                      title: getText(
+                                        'dataProtectionStatement',
+                                        languageCode: languageCode,
+                                        countryCode: countryCode,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    getText(
+                                      'dataProtectionStatement',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    textAlign: TextAlign.center,
                                   ),
-                                );
-                              },
-                              child: Text(
-                                getText(
-                                  'dataProtectionStatement',
-                                  languageCode: languageCode,
-                                  countryCode: countryCode,
                                 ),
                               ),
-                            ),
-                            OutlinedButton(
-                              onPressed: () {
-                                messageBox(
-                                  context,
-                                  'Stadtschreiber Basel stellt Informationen über Orte, Sehenswürdigkeiten und Einrichtungen in Basel und Umgebung bereit.\n\nDie Informationen werden mit Sorgfalt zusammengestellt. Dennoch kann keine Gewähr für ihre jederzeitige Richtigkeit, Vollständigkeit und Aktualität übernommen werden.\n\nEin Teil der Inhalte stammt von Dritten oder wird von registrierten Nutzern bereitgestellt. Stadtschreiber Basel behält sich vor, fehlerhafte oder unangemessene Inhalte zu korrigieren oder zu entfernen.\n\nFür Inhalte externer Websites sind die jeweiligen Betreiber verantwortlich.\n\nDie Nutzung der bereitgestellten Informationen erfolgt in eigener Verantwortung. Eine Haftung wird ausgeschlossen, soweit dies gesetzlich zulässig ist.',
-                                  getText(
-                                    'liabilityStatement',
-                                    languageCode: languageCode,
-                                    countryCode: countryCode,
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    messageBox(
+                                      context,
+                                      'Stadtschreiber Basel stellt Informationen über Orte, Sehenswürdigkeiten und Einrichtungen in Basel und Umgebung bereit.\n\nDie Informationen werden mit Sorgfalt zusammengestellt. Dennoch kann keine Gewähr für ihre jederzeitige Richtigkeit, Vollständigkeit und Aktualität übernommen werden.\n\nEin Teil der Inhalte stammt von Dritten oder wird von registrierten Nutzern bereitgestellt. Stadtschreiber Basel behält sich vor, fehlerhafte oder unangemessene Inhalte zu korrigieren oder zu entfernen.\n\nFür Inhalte externer Websites sind die jeweiligen Betreiber verantwortlich.\n\nDie Nutzung der bereitgestellten Informationen erfolgt in eigener Verantwortung. Eine Haftung wird ausgeschlossen, soweit dies gesetzlich zulässig ist.',
+                                      getText(
+                                        'liabilityStatement',
+                                        languageCode: languageCode,
+                                        countryCode: countryCode,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    getText(
+                                      'liabilityStatement',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                    textAlign: TextAlign.center,
                                   ),
-                                );
-                              },
-                              child: Text(
-                                getText(
-                                  'liabilityStatement',
-                                  languageCode: languageCode,
-                                  countryCode: countryCode,
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),

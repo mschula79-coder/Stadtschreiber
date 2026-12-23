@@ -200,7 +200,7 @@
   "registerAsLocalGuide": "Devenir guide local",
   "registerAsLocalGuideTooltip": "Inscrivez-vous comme guide local. Les guides locaux partagent leurs lieux préférés avec la communauté, publient des avis et contribuent en ajoutant des photos et des informations.",
   "registerAsUser": "Créer un compte utilisateur",
-  "registerTooltip": "Inscrivez-vous comme utilisateur ou guide local.\n\nLes utilisateurs peuvent créer leurs propres listes de favoris.\n\nLes guides locaux partagent également leurs lieux préférés avec la communauté,\n\npublient des avis et contribuent en ajoutant des photos et des informations.",
+  "registerTooltip": "Inscrivez-vous comme utilisateur ou guide local.\n\nLes utilisateurs peuvent créer leurs propres listes de favoris.\n\nLes guides locaux partagent également leurs lieux préférés avec la communauté,\npublient des avis et contribuent en ajoutant des photos et des informations.",
   "selectLanguage": "Choisir la langue",
   "toggleMapDesign": "Changer le style de la carte",
   "usernameRequired": "Veuillez saisir un nom d'utilisateur.",

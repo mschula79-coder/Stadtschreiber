@@ -779,7 +779,7 @@ class _PoiCategorySelectionState extends ConsumerState<PoiCategorySelection> {
       mainAxisSize: MainAxisSize.min,
       children: [
         CheckboxListTile(
-          contentPadding: EdgeInsets.only(left: leftPadding + 4, right: 15),
+          contentPadding: EdgeInsets.only(left: leftPadding + 0, right: 15),
           value: isSelected,
           tileColor: Colors.white,
           visualDensity: VisualDensity.compact,

@@ -200,7 +200,7 @@
   "registerAsLocalGuide": "Become a Local Guide",
   "registerAsLocalGuideTooltip": "Register as a Local Guide. Local Guides share their favorite places with the community, write reviews, and contribute photos and information.",
   "registerAsUser": "Create a User Account",
-  "registerTooltip": "Register as a User or Local Guide.\n\nUsers can create their own favorites lists.\n\nLocal Guides also share their favorite places with the community,\n\nwrite reviews, and contribute photos and information.",
+  "registerTooltip": "Register as a User or Local Guide.\n\nUsers can create their own favorites lists.\n\nLocal Guides also share their favorite places with the community,\nwrite reviews, and contribute photos and information.",
   "selectLanguage": "Select language",
   "toggleMapDesign": "Change map style",
   "usernameRequired": "Please enter a username.",
