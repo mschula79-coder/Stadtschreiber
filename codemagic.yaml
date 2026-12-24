@@ -17,10 +17,6 @@ workflows:
         script: flutter pub get
       - name: iOS-Signierung konfigurieren
         script: xcode-project use-profiles
-      - name: CocoaPods installieren
-        script: |
-          cd ios
-          pod install
       - name: iOS-IPA erstellen
         script: flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
     artifacts:
