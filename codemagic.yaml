@@ -1,0 +1,33 @@
+workflows:
+  stadtschreiber-ios:
+    name: Stadtschreiber iOS App Store
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: ch.stadtschreiber.basel
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: ch.stadtschreiber.basel
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Flutter-Abhaengigkeiten laden
+        script: flutter pub get
+      - name: iOS-Signierung konfigurieren
+        script: xcode-project use-profiles
+      - name: CocoaPods installieren
+        script: |
+          cd ios
+          pod install
+      - name: iOS-IPA erstellen
+        script: flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
