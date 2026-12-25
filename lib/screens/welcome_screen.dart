@@ -337,114 +337,122 @@ class WelcomeScreen extends ConsumerWidget {
 
                         Padding(
                           padding: const EdgeInsets.only(right: 48),
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              Expanded(
-                                child: TextButton(
-                                  style: TextButton.styleFrom(
-                                    backgroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                    foregroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimary,
-                                  ),
-                                  onPressed: () {
-                                    AboutModal.open(context, baseUrl: aboutUrl);
-                                  },
-                                  child: Text(
-                                    getText(
-                                      'aboutus',
-                                      languageCode: languageCode,
-                                      countryCode: countryCode,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: TextButton(
-                                  style: TextButton.styleFrom(
-                                    backgroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                    foregroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimary,
-                                  ),
-                                  onPressed: () {
-                                    AboutModal.open(
-                                      context,
-                                      baseUrl: becomeTesterUrl,
-                                    );
-                                  },
-                                  child: Text(
-                                    getText(
-                                      'becomeTester',
-                                      languageCode: languageCode,
-                                      countryCode: countryCode,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 48),
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    PdfModal.open(
-                                      context,
-                                      url: dataProtectionUrl,
-                                      title: getText(
-                                        'dataProtectionStatement',
-                                        languageCode: languageCode,
-                                        countryCode: countryCode,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final isNarrow = constraints.maxWidth < 360;
+                              final buttonWidth = isNarrow
+                                  ? constraints.maxWidth
+                                  : (constraints.maxWidth - 8) / 2;
+
+                              return Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  SizedBox(
+                                    width: buttonWidth,
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        foregroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimary,
                                       ),
-                                    );
-                                  },
-                                  child: Text(
-                                    getText(
-                                      'dataProtectionStatement',
-                                      languageCode: languageCode,
-                                      countryCode: countryCode,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    messageBox(
-                                      context,
-                                      'Stadtschreiber Basel stellt Informationen über Orte, Sehenswürdigkeiten und Einrichtungen in Basel und Umgebung bereit.\n\nDie Informationen werden mit Sorgfalt zusammengestellt. Dennoch kann keine Gewähr für ihre jederzeitige Richtigkeit, Vollständigkeit und Aktualität übernommen werden.\n\nEin Teil der Inhalte stammt von Dritten oder wird von registrierten Nutzern bereitgestellt. Stadtschreiber Basel behält sich vor, fehlerhafte oder unangemessene Inhalte zu korrigieren oder zu entfernen.\n\nFür Inhalte externer Websites sind die jeweiligen Betreiber verantwortlich.\n\nDie Nutzung der bereitgestellten Informationen erfolgt in eigener Verantwortung. Eine Haftung wird ausgeschlossen, soweit dies gesetzlich zulässig ist.',
-                                      getText(
-                                        'liabilityStatement',
-                                        languageCode: languageCode,
-                                        countryCode: countryCode,
+                                      onPressed: () {
+                                        AboutModal.open(
+                                          context,
+                                          baseUrl: aboutUrl,
+                                        );
+                                      },
+                                      child: Text(
+                                        getText(
+                                          'aboutus',
+                                          languageCode: languageCode,
+                                          countryCode: countryCode,
+                                        ),
+                                        textAlign: TextAlign.center,
                                       ),
-                                    );
-                                  },
-                                  child: Text(
-                                    getText(
-                                      'liabilityStatement',
-                                      languageCode: languageCode,
-                                      countryCode: countryCode,
                                     ),
-                                    textAlign: TextAlign.center,
                                   ),
-                                ),
-                              ),
-                            ],
+                                  SizedBox(
+                                    width: buttonWidth,
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        foregroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimary,
+                                      ),
+                                      onPressed: () {
+                                        AboutModal.open(
+                                          context,
+                                          baseUrl: becomeTesterUrl,
+                                        );
+                                      },
+                                      child: Text(
+                                        getText(
+                                          'becomeTester',
+                                          languageCode: languageCode,
+                                          countryCode: countryCode,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: buttonWidth,
+                                    child: OutlinedButton(
+                                      onPressed: () {
+                                        PdfModal.open(
+                                          context,
+                                          url: dataProtectionUrl,
+                                          title: getText(
+                                            'dataProtectionStatement',
+                                            languageCode: languageCode,
+                                            countryCode: countryCode,
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        getText(
+                                          'dataProtectionStatement',
+                                          languageCode: languageCode,
+                                          countryCode: countryCode,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: buttonWidth,
+                                    child: OutlinedButton(
+                                      onPressed: () {
+                                        messageBox(
+                                          context,
+                                          'Stadtschreiber Basel stellt Informationen über Orte, Sehenswürdigkeiten und Einrichtungen in Basel und Umgebung bereit.\n\nDie Informationen werden mit Sorgfalt zusammengestellt. Dennoch kann keine Gewähr für ihre jederzeitige Richtigkeit, Vollständigkeit und Aktualität übernommen werden.\n\nEin Teil der Inhalte stammt von Dritten oder wird von registrierten Nutzern bereitgestellt. Stadtschreiber Basel behält sich vor, fehlerhafte oder unangemessene Inhalte zu korrigieren oder zu entfernen.\n\nFür Inhalte externer Websites sind die jeweiligen Betreiber verantwortlich.\n\nDie Nutzung der bereitgestellten Informationen erfolgt in eigener Verantwortung. Eine Haftung wird ausgeschlossen, soweit dies gesetzlich zulässig ist.',
+                                          getText(
+                                            'liabilityStatement',
+                                            languageCode: languageCode,
+                                            countryCode: countryCode,
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        getText(
+                                          'liabilityStatement',
+                                          languageCode: languageCode,
+                                          countryCode: countryCode,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ],

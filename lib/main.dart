@@ -15,6 +15,7 @@ import 'package:stadtschreiber/screens/register_screen.dart';
 import 'package:stadtschreiber/screens/welcome_screen.dart';
 import 'package:stadtschreiber/screens/login_screen.dart';
 import 'package:stadtschreiber/widgets/app_root.dart';
+import 'package:stadtschreiber/widgets/app_update_wrapper.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:stadtschreiber/screens/startup_screen.dart';
 
@@ -149,12 +150,12 @@ class _MyAppState extends ConsumerState<MyApp> {
           ? const ResetPasswordScreen()
           : const StartupScreen(),
       routes: {
-        '/map': (_) => const AppRoot(),
+        '/map': (_) => const AppUpdateWrapper(child: AppRoot()),
         '/reset-password': (_) => const ResetPasswordScreen(),
         '/register': (_) => const RegisterScreen(),
         '/welcome': (_) => const WelcomeScreen(),
         '/login': (_) => const LoginScreen(),
-        '/change-requests': (_) => const ChangeRequestsScreen()
+        '/change-requests': (_) => const ChangeRequestsScreen(),
       },
     );
   }

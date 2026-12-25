@@ -62,6 +62,8 @@ class MapScreenState extends ConsumerState<MapScreen> {
 
   bool _systemOverlaysAreVisible = false;
 
+  StreamSubscription<geo.Position>? _positionSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -94,17 +96,9 @@ class MapScreenState extends ConsumerState<MapScreen> {
       });
     });
 
-    geo.Geolocator.getPositionStream(
-      locationSettings: const geo.LocationSettings(
-        accuracy: geo.LocationAccuracy.high,
-        distanceFilter: 5,
-      ),
-    ).listen((pos) {
-      if (!mounted) {
-        return;
-      }
-
-      updateUserLocationOnMap(pos);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _startLocationTracking();
     });
   }
 
@@ -117,6 +111,7 @@ class MapScreenState extends ConsumerState<MapScreen> {
     _selectedPoiSub.close();
     _visiblePoisSub.close();
     _catPoisSub.close();
+    _positionSubscription?.cancel();
 
     super.dispose();
   }
@@ -219,6 +214,21 @@ class MapScreenState extends ConsumerState<MapScreen> {
                         lon: camera.center.lon,
                       );
                 }
+
+                if (lastKnownUserLat != null && lastKnownUserLon != null) {
+                  final screen = controller.toScreenLocation(
+                    maplibre.Geographic(
+                      lat: lastKnownUserLat!,
+                      lon: lastKnownUserLon!,
+                    ),
+                  );
+
+                  if (mounted) {
+                    setState(() {
+                      userMarkerOffset = Offset(screen.dx, screen.dy);
+                    });
+                  }
+                }
               },
 
               onEvent: (event) async {
@@ -290,12 +300,28 @@ class MapScreenState extends ConsumerState<MapScreen> {
                       }
                     }
                     break;
+
                   // Ende MapEventLongClick()
                   case maplibre.MapEventMoveCamera(camera: final eventCamera):
                     final controller = mapController;
 
                     if (controller == null) {
                       break;
+                    }
+
+                    if (!ref
+                            .read(dragPoiProvider.notifier)
+                            .isDraggingPoiMode() &&
+                        !ref
+                            .read(dragPoiProvider.notifier)
+                            .isDraggingPointMode()) {
+                      ref
+                          .read(cameraProvider.notifier)
+                          .update(
+                            eventCamera.center.lat,
+                            eventCamera.center.lon,
+                            eventCamera.zoom,
+                          );
                     }
 
                     final isDraggingPointMode = ref
@@ -462,28 +488,32 @@ class MapScreenState extends ConsumerState<MapScreen> {
                     _selectPoi(poi);
                   },
                 ),
-          AnimatedPadding(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(
-              bottom: _systemOverlaysAreVisible ? 48 : 0,
-            ),
-            child: MapActions(
-              onChangeStyle: changeStyle,
-              onLocateMe: _locateMe,
-              onAddPoi: () async {
-                final newPoi = await poiRepository.newPoi(camera.getLocation());
-                ref.read(selectedPoiProvider.notifier).setPoi(newPoi);
-                ref.read(appStateProvider.notifier).setAdminViewEnabled(true);
-                ref.read(appStateProvider.notifier).setPoiEditMode(true);
+          SafeArea(
+            child: AnimatedPadding(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              padding: EdgeInsets.only(
+                bottom: _systemOverlaysAreVisible ? 48 : 0,
+              ),
+              child: MapActions(
+                onChangeStyle: changeStyle,
+                onLocateMe: _locateMe,
+                onAddPoi: () async {
+                  final newPoi = await poiRepository.newPoi(
+                    camera.getLocation(),
+                  );
+                  ref.read(selectedPoiProvider.notifier).setPoi(newPoi);
+                  ref.read(appStateProvider.notifier).setAdminViewEnabled(true);
+                  ref.read(appStateProvider.notifier).setPoiEditMode(true);
 
-                ref.invalidate(visiblePoisProvider);
-              },
-              onRemoveThumbnails: () {
-                ref.read(categoriesSelectionProvider.notifier).clear();
-                ref.read(searchSelectionProvider.notifier).clear();
-                ref.read(visiblePoisProvider.notifier).clear();
-              },
+                  ref.invalidate(visiblePoisProvider);
+                },
+                onRemoveThumbnails: () {
+                  ref.read(categoriesSelectionProvider.notifier).clear();
+                  ref.read(searchSelectionProvider.notifier).clear();
+                  ref.read(visiblePoisProvider.notifier).clear();
+                },
+              ),
             ),
           ),
           MapCredits(),
@@ -752,14 +782,30 @@ class MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<geo.Position?> getCurrentPosition() async {
-    final ok = ref.read(appStateProvider).locationPermission;
-    if (!ok) return null;
+    try {
+      final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
 
-    return await geo.Geolocator.getCurrentPosition(
-      locationSettings: const geo.LocationSettings(
-        accuracy: geo.LocationAccuracy.high,
-      ),
-    );
+      if (!serviceEnabled) return null;
+
+      var permission = await geo.Geolocator.checkPermission();
+
+      if (permission == geo.LocationPermission.denied) {
+        permission = await geo.Geolocator.requestPermission();
+      }
+
+      if (permission != geo.LocationPermission.whileInUse &&
+          permission != geo.LocationPermission.always) {
+        return null;
+      }
+
+      return await geo.Geolocator.getCurrentPosition(
+        locationSettings: const geo.LocationSettings(
+          accuracy: geo.LocationAccuracy.high,
+        ),
+      );
+    } catch (e) {
+      return null;
+    }
   }
 
   int styleCounter = 1;
@@ -1011,19 +1057,36 @@ NEWPOI
   }
 
   Future<void> _locateMe() async {
-    final pos = await getCurrentPosition();
-    if (pos == null) return;
+    final controller = mapController;
+
+    if (controller == null) {
+      throw StateError('Kartencontroller noch nicht verfügbar');
+    }
+
+    double? lat = lastKnownUserLat;
+    double? lon = lastKnownUserLon;
+
+    if (lat == null || lon == null) {
+      final pos = await getCurrentPosition();
+
+      if (pos == null) {
+        throw StateError('Keine Standortposition verfügbar');
+      }
+
+      lat = pos.latitude;
+      lon = pos.longitude;
+    }
 
     try {
-      await mapController!.animateCamera(
-        center: maplibre.Geographic(lat: pos.latitude, lon: pos.longitude),
-        nativeDuration: const Duration(milliseconds: 300),
+      await controller.moveCamera(
+        center: maplibre.Geographic(lat: lat, lon: lon),
       );
-    } catch (e, stack) {
-      DebugService.log("MapScreen._locateMe: ❌ animateCamera failed: $e");
-      DebugService.log("MapScreen._locateMe: 📌 Stack trace: $stack");
+    } catch (e, stackTrace) {
+      Error.throwWithStackTrace(
+        Exception('Fehler beim Zentrieren der Karte: $e'),
+        stackTrace,
+      );
     }
-    updateUserLocationOnMap(pos);
   }
 
   void _safeRemoveLayer(String id) {
@@ -1042,5 +1105,37 @@ NEWPOI
     } catch (e) {
       DebugService.log("ERROR removing source '$id': $e");
     }
+  }
+
+  Future<void> _startLocationTracking() async {
+    final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
+
+    if (!serviceEnabled) {
+      return;
+    }
+
+    var permission = await geo.Geolocator.checkPermission();
+
+    if (permission == geo.LocationPermission.denied) {
+      permission = await geo.Geolocator.requestPermission();
+    }
+
+    if (permission == geo.LocationPermission.denied ||
+        permission == geo.LocationPermission.deniedForever) {
+      return;
+    }
+
+    if (!mounted) return;
+
+    _positionSubscription =
+        geo.Geolocator.getPositionStream(
+          locationSettings: const geo.LocationSettings(
+            accuracy: geo.LocationAccuracy.high,
+            distanceFilter: 5,
+          ),
+        ).listen((pos) {
+          if (!mounted) return;
+          updateUserLocationOnMap(pos);
+        }, onError: (Object error) {});
   }
 }

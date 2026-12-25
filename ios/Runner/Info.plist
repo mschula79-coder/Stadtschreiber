@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Stadtschreiber benötigt deinen Standort, um deine Position auf der Karte anzuzeigen und Orte in deiner Nähe zu finden.</string>
 </dict>
 </plist>

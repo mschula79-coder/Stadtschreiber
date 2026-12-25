@@ -5,3 +5,5 @@
 // TODO Data Checked feature
 // TODO featuredImage entfernen wenn image gelöscht wird
 // TODO Suche auf direkten umkreis umstellen.
+// TODO Bucket Lists
+// TODO Local Guide Badges
