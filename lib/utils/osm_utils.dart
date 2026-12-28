@@ -57,11 +57,24 @@ Future<List<dynamic>> searchNearbyOverpassTag({
   required double lat,
   required double lon,
   required String cleanedQuery,
+  required double radiusKm,
 }) async {
+  if (!lat.isFinite ||
+      !lon.isFinite ||
+      !radiusKm.isFinite ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180 ||
+      radiusKm <= 0) {
+    throw ArgumentError('Ungültige Suchkoordinaten oder Suchradius');
+  }
+
   final overpassQuery = buildOverpassQueryForTag(
     lat: lat,
     lon: lon,
     query: cleanedQuery,
+    radiusKm: radiusKm,
   );
 
   final servers = [
@@ -86,9 +99,7 @@ Future<List<dynamic>> searchNearbyOverpassTag({
         final json = jsonDecode(response.body);
         return json["elements"] ?? [];
       }
-    } catch (_) {
-      // try next server
-    }
+    } catch (_) {}
   }
 
   throw Exception("Overpass error: all servers failed");
@@ -98,8 +109,20 @@ Future<List<dynamic>> searchNearbyOverpassName({
   required double lat,
   required double lon,
   required String searchTerm,
+  required double radiusKm,
 }) async {
-  final bbox = createViewbox(lat, lon, 1000);
+  if (!lat.isFinite ||
+      !lon.isFinite ||
+      !radiusKm.isFinite ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180 ||
+      radiusKm <= 0) {
+    throw ArgumentError('Ungültige Suchkoordinaten oder Suchradius');
+  }
+
+  final bbox = createViewbox(lat, lon, (radiusKm * 1000).toInt());
 
   final south = bbox['bottom'];
   final west = bbox['left'];
@@ -119,8 +142,6 @@ out center;
 
   final url = Uri.parse("https://overpass-api.de/api/interpreter");
 
-  /*   final url = Uri.parse("https://overpass.kumi.systems/api/interpreter");
- */
   final response = await http.post(
     url,
     headers: {
@@ -129,12 +150,12 @@ out center;
     },
     body: {"data": overpassQuery},
   );
-  (url);
 
   if (response.statusCode == 200 && response.body.isNotEmpty) {
     final json = jsonDecode(response.body);
     return json["elements"] ?? [];
   }
+
   return [];
 }
 
@@ -143,8 +164,9 @@ Future<List<dynamic>> searchNearbyStreetBuildings({
   required double lon,
   required String searchTerm,
   String? houseNumber,
+  required double radiusKm,
 }) async {
-  final bbox = createViewbox(lat, lon, 5000);
+  final bbox = createViewbox(lat, lon, (radiusKm * 1000).toInt());
 
   final south = bbox['bottom'];
   final west = bbox['left'];
@@ -233,8 +255,9 @@ String buildOverpassQueryForTag({
   required double lat,
   required double lon,
   required String query, // cleanedQuery
+  required double radiusKm
 }) {
-  final box = createViewbox(lat, lon, 500);
+  final box = createViewbox(lat, lon,  (radiusKm * 1000).toInt());
 
   final south = box['bottom'];
   final west = box['left'];
@@ -316,53 +339,4 @@ out center;
 );
 out center;
 """;
-}
-
-Future<List<dynamic>> searchNearbyOverpassBuildings({
-  required double lat,
-  required double lon,
-  required String query,
-}) async {
-  final box = createViewbox(lat, lon, 200);
-
-  final south = box['bottom'];
-  final west = box['left'];
-  final north = box['top'];
-  final east = box['right'];
-
-  // Overpass Query
-
-  final overpassQuery =
-      """
-[out:json][timeout:25];
-(
-  nwr($south,$west,$north,$east)
-    ["name"~"$query", i]
-    ["building"];
-);
-out center;
-""";
-
-  /*   print(overpassQuery);
- */
-  final url = Uri.parse("https://overpass-api.de/api/interpreter");
-
-  final response = await http.post(
-    url,
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "StadtschreiberApp/1.0 (Basel)",
-    },
-    body: {"data": overpassQuery},
-  );
-
-  /*   print(response);
- */
-  if (response.statusCode != 200) {
-    throw Exception("Overpass error: ${response.statusCode}");
-  }
-
-  final json = jsonDecode(response.body);
-
-  return json["elements"] ?? [];
 }

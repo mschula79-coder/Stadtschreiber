@@ -7,9 +7,11 @@ import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/models/poi_feature_node.dart';
 import 'package:stadtschreiber/models/poi_metadata.dart';
 import 'package:stadtschreiber/models/search_progress.dart';
+import 'package:stadtschreiber/provider/search_provider.dart';
 import 'package:stadtschreiber/services/debug_service.dart';
 import 'package:stadtschreiber/utils/osm_utils.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:math' as math;
 
 class PoiRepository {
   final SupabaseClient supabase = Supabase.instance.client;
@@ -473,7 +475,6 @@ class PoiRepository {
     required String id,
     String? name,
     String? history,
-    String? featuredImageUrl,
     bool clearFeaturedImage = false,
     List<ArticleEntry>? articles,
     List<HistoryEntry>? historyEntries,
@@ -489,12 +490,6 @@ class PoiRepository {
 
     if (history != null) {
       updateData['history'] = history;
-    }
-
-    if (clearFeaturedImage) {
-      updateData['featured_image_url'] = null;
-    } else if (featuredImageUrl != null) {
-      updateData['featured_image_url'] = featuredImageUrl;
     }
 
     if (articles != null) {
@@ -567,13 +562,25 @@ class PoiRepository {
     return _poiFromSupabaseWithCategories(result);
   }
 
-  Future<List<PointOfInterest>> searchPois(
+  Future<List<PointOfInterest>> searchSupabasePoisByName(
     String query,
     double lat,
     double lon,
+    double radiusKm,
   ) async {
     if (query.trim().isEmpty) {
       return const <PointOfInterest>[];
+    }
+
+    if (!lat.isFinite ||
+        !lon.isFinite ||
+        !radiusKm.isFinite ||
+        lat < -90 ||
+        lat > 90 ||
+        lon < -180 ||
+        lon > 180 ||
+        radiusKm <= 0) {
+      throw ArgumentError('Ungültige Suchkoordinaten oder Suchradius');
     }
 
     const debounceDuration = Duration(milliseconds: 500);
@@ -588,15 +595,13 @@ class PoiRepository {
 
     final safeQuery = query.trim();
 
-    if (safeQuery.startsWith('osm')) {
-      final overpassPois = await searchPoisOverpass(safeQuery, lat, lon);
+    final latDelta = radiusKm / 110.574;
+    final lonDelta = radiusKm / (111.320 * math.cos(lat * math.pi / 180));
 
-      if (currentRequestId != _lastRequestId) {
-        return const <PointOfInterest>[];
-      }
-
-      return overpassPois;
-    }
+    final minLat = lat - latDelta;
+    final maxLat = lat + latDelta;
+    final minLon = lon - lonDelta;
+    final maxLon = lon + lonDelta;
 
     const poiSelect = '''
     *,
@@ -607,29 +612,16 @@ class PoiRepository {
     )
   ''';
 
-    List<Map<String, dynamic>> response;
-
-    if (safeQuery.startsWith('tag')) {
-      final cleanedQuery = safeQuery.substring('tag'.length).trim();
-
-      if (cleanedQuery.isEmpty) {
-        return const <PointOfInterest>[];
-      }
-
-      response = await supabase
-          .from('pois')
-          .select(poiSelect)
-          .ilike('osm_value', '%$cleanedQuery%')
-          .eq('moderation_hidden', false)
-          .order('name');
-    } else {
-      response = await supabase
-          .from('pois')
-          .select(poiSelect)
-          .ilike('name', '%$safeQuery%')
-          .eq('moderation_hidden', false)
-          .order('name');
-    }
+    final response = await supabase
+        .from('pois')
+        .select(poiSelect)
+        .ilike('name', '%$safeQuery%')
+        .eq('moderation_hidden', false)
+        .gte('lat', minLat)
+        .lte('lat', maxLat)
+        .gte('lon', minLon)
+        .lte('lon', maxLon)
+        .order('name');
 
     if (currentRequestId != _lastRequestId) {
       return const <PointOfInterest>[];
@@ -643,7 +635,8 @@ class PoiRepository {
   Future<List<PointOfInterest>> searchPoisByAddress(
     String query,
     double latitude,
-    double longitude, {
+    double longitude,
+    double radiusKm, {
     void Function(SearchProgress progress)? onProgressChanged,
   }) async {
     final normalizedQuery = query.trim();
@@ -652,11 +645,27 @@ class PoiRepository {
       return const <PointOfInterest>[];
     }
 
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        !radiusKm.isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180 ||
+        radiusKm <= 0) {
+      throw ArgumentError('Ungültige Suchkoordinaten oder Suchradius');
+    }
+
     final currentRequestId = ++_lastRequestId;
 
     onProgressChanged?.call(SearchProgress.stadtschreiber);
 
-    final supabasePois = await _searchPoisByAddressInSupabase(normalizedQuery);
+    final supabasePois = await _searchPoisByAddressInSupabase(
+      normalizedQuery,
+      latitude,
+      longitude,
+      radiusKm,
+    );
 
     if (currentRequestId != _lastRequestId) {
       return const <PointOfInterest>[];
@@ -672,6 +681,7 @@ class PoiRepository {
       query: normalizedQuery,
       latitude: latitude,
       longitude: longitude,
+      radiusKm: radiusKm,
     );
 
     if (currentRequestId != _lastRequestId) {
@@ -683,8 +693,19 @@ class PoiRepository {
 
   Future<List<PointOfInterest>> _searchPoisByAddressInSupabase(
     String query,
+    double latitude,
+    double longitude,
+    double radiusKm,
   ) async {
     final addressParts = _parseAddressQuery(query);
+
+    final latDelta = radiusKm / 110.574;
+    final lonDelta = radiusKm / (111.320 * math.cos(latitude * math.pi / 180));
+
+    final minLat = (latitude - latDelta).clamp(-90.0, 90.0);
+    final maxLat = (latitude + latDelta).clamp(-90.0, 90.0);
+    final minLon = longitude - lonDelta;
+    final maxLon = longitude + lonDelta;
 
     const poiSelect = '''
     *,
@@ -695,35 +716,35 @@ class PoiRepository {
     )
   ''';
 
-    List<Map<String, dynamic>> response;
-
-    if (addressParts.houseNumber != null) {
-      response = await supabase
-          .from('pois')
-          .select(poiSelect)
-          .ilike('street', '%${addressParts.street}%')
-          .ilike('house_number', '%${addressParts.houseNumber}%')
-          .eq('moderation_hidden', false)
-          .order('name');
-    } else {
-      final escapedQuery = _escapePostgrestFilterValue(query);
-
-      final pattern = '*$escapedQuery*';
-
-      response = await supabase
-          .from('pois')
-          .select(poiSelect)
-          .or(
-            'street.ilike.$pattern,'
-            'house_number.ilike.$pattern,'
-            'postcode.ilike.$pattern,'
-            'city.ilike.$pattern,'
-            'district.ilike.$pattern,'
-            'country.ilike.$pattern',
-          )
-          .eq('moderation_hidden', false)
-          .order('name');
-    }
+    final response = addressParts.houseNumber != null
+        ? await supabase
+              .from('pois')
+              .select(poiSelect)
+              .ilike('street', '%${addressParts.street}%')
+              .ilike('house_number', '%${addressParts.houseNumber}%')
+              .eq('moderation_hidden', false)
+              .gte('lat', minLat)
+              .lte('lat', maxLat)
+              .gte('lon', minLon)
+              .lte('lon', maxLon)
+              .order('name')
+        : await supabase
+              .from('pois')
+              .select(poiSelect)
+              .or(
+                'street.ilike.*${_escapePostgrestFilterValue(query)}*,'
+                'house_number.ilike.*${_escapePostgrestFilterValue(query)}*,'
+                'postcode.ilike.*${_escapePostgrestFilterValue(query)}*,'
+                'city.ilike.*${_escapePostgrestFilterValue(query)}*,'
+                'district.ilike.*${_escapePostgrestFilterValue(query)}*,'
+                'country.ilike.*${_escapePostgrestFilterValue(query)}*',
+              )
+              .eq('moderation_hidden', false)
+              .gte('lat', minLat)
+              .lte('lat', maxLat)
+              .gte('lon', minLon)
+              .lte('lon', maxLon)
+              .order('name');
 
     return response
         .map<PointOfInterest>((row) => _poiFromSupabaseWithCategories(row))
@@ -742,7 +763,6 @@ class PoiRepository {
     }
 
     final street = match.group(1)?.trim() ?? '';
-
     final houseNumber = match.group(2)?.trim();
 
     if (street.isEmpty || houseNumber == null || houseNumber.isEmpty) {
@@ -764,11 +784,11 @@ class PoiRepository {
     required String query,
     required double latitude,
     required double longitude,
+    required double radiusKm,
   }) async {
     final addressParts = _parseAddressQuery(query);
 
     final street = addressParts.street.trim();
-
     final houseNumber = addressParts.houseNumber?.trim();
 
     if (street.length < 3) {
@@ -780,14 +800,59 @@ class PoiRepository {
       houseNumber: houseNumber,
       lat: latitude,
       lon: longitude,
+      radiusKm: radiusKm,
     );
 
-    return (osmResult as Iterable<dynamic>)
+    final pois = (osmResult as Iterable<dynamic>)
         .whereType<Map>()
         .map<PointOfInterest>(
           (row) => PointOfInterest.fromOSM(Map<String, dynamic>.from(row)),
         )
         .toList(growable: false);
+
+    return pois
+        .where(
+          (poi) => _isWithinSearchRadius(
+            poi.location.lat,
+            poi.location.lon,
+            latitude,
+            longitude,
+            radiusKm,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  bool _isWithinSearchRadius(
+    double poiLat,
+    double poiLon,
+    double centerLat,
+    double centerLon,
+    double radiusKm,
+  ) {
+    if (!poiLat.isFinite ||
+        !poiLon.isFinite ||
+        !centerLat.isFinite ||
+        !centerLon.isFinite) {
+      return false;
+    }
+
+    const earthRadiusKm = 6371.0;
+
+    final lat1 = centerLat * math.pi / 180;
+    final lat2 = poiLat * math.pi / 180;
+
+    final deltaLat = (poiLat - centerLat) * math.pi / 180;
+    final deltaLon = (poiLon - centerLon) * math.pi / 180;
+
+    final a =
+        math.pow(math.sin(deltaLat / 2), 2) +
+        math.cos(lat1) * math.cos(lat2) * math.pow(math.sin(deltaLon / 2), 2);
+
+    final distanceKm =
+        2 * earthRadiusKm * math.asin(math.sqrt(a.clamp(0.0, 1.0)));
+
+    return distanceKm <= radiusKm;
   }
 
   Future<void> updatePoiAddressInSupabase(String id, Address address) async {
@@ -809,11 +874,44 @@ class PoiRepository {
     String query,
     double lat,
     double lon,
+    PoiSearchMode mode,
+    double radiusKm,
   ) async {
     final normalizedQuery = query.trim();
 
-    if (normalizedQuery.startsWith('osm tag')) {
-      final cleanedQuery = normalizedQuery.substring('osm tag'.length).trim();
+    if (normalizedQuery.isEmpty) {
+      return const <PointOfInterest>[];
+    }
+
+    if (!lat.isFinite ||
+        !lon.isFinite ||
+        !radiusKm.isFinite ||
+        lat < -90 ||
+        lat > 90 ||
+        lon < -180 ||
+        lon > 180 ||
+        radiusKm <= 0) {
+      throw ArgumentError('Ungültige Suchkoordinaten oder Suchradius');
+    }
+
+    List<PointOfInterest> filterByRadius(List<PointOfInterest> pois) {
+      return List<PointOfInterest>.unmodifiable(
+        pois.where(
+          (poi) => _isWithinSearchRadius(
+            poi.location.lat,
+            poi.location.lon,
+            lat,
+            lon,
+            radiusKm,
+          ),
+        ),
+      );
+    }
+
+    if (mode == PoiSearchMode.osmtag) {
+      final cleanedQuery = normalizedQuery
+          .replaceFirst(RegExp(r'^osm\s+tag\s+', caseSensitive: false), '')
+          .trim();
 
       if (cleanedQuery.isEmpty) {
         return const <PointOfInterest>[];
@@ -823,18 +921,23 @@ class PoiRepository {
         lat: lat,
         lon: lon,
         cleanedQuery: cleanedQuery,
+        radiusKm: radiusKm,
       );
 
-      return (osmResult as Iterable<dynamic>)
+      final pois = (osmResult as Iterable<dynamic>)
           .map<PointOfInterest>(
             (row) =>
                 PointOfInterest.fromOSM(Map<String, dynamic>.from(row as Map)),
           )
           .toList(growable: false);
+
+      return filterByRadius(pois);
     }
 
-    if (normalizedQuery.startsWith('osmn')) {
-      final cleanedQuery = normalizedQuery.substring('osmn'.length).trim();
+    if (mode == PoiSearchMode.osmname) {
+      final cleanedQuery = normalizedQuery
+          .replaceFirst(RegExp(r'^osmn\s+', caseSensitive: false), '')
+          .trim();
 
       if (cleanedQuery.isEmpty) {
         return const <PointOfInterest>[];
@@ -844,18 +947,21 @@ class PoiRepository {
         lat: lat,
         lon: lon,
         searchTerm: cleanedQuery,
+        radiusKm: radiusKm,
       );
 
-      return (osmResult as Iterable<dynamic>)
+      final pois = (osmResult as Iterable<dynamic>)
           .map<PointOfInterest>(
             (row) =>
                 PointOfInterest.fromOSM(Map<String, dynamic>.from(row as Map)),
           )
           .toList(growable: false);
+
+      return filterByRadius(pois);
     }
 
-    if (normalizedQuery.startsWith('osmb')) {
-      final cleanedQuery = normalizedQuery.substring('osmb'.length).trim();
+    if (normalizedQuery.toLowerCase().startsWith('osmb ')) {
+      final cleanedQuery = normalizedQuery.substring(5).trim();
 
       if (cleanedQuery.length < 3) {
         return const <PointOfInterest>[];
@@ -865,14 +971,17 @@ class PoiRepository {
         searchTerm: cleanedQuery,
         lat: lat,
         lon: lon,
+        radiusKm: radiusKm,
       );
 
-      return (osmResult as Iterable<dynamic>)
+      final pois = (osmResult as Iterable<dynamic>)
           .map<PointOfInterest>(
             (row) =>
                 PointOfInterest.fromOSM(Map<String, dynamic>.from(row as Map)),
           )
           .toList(growable: false);
+
+      return filterByRadius(pois);
     }
 
     final response = await supabase.rpc(
@@ -880,13 +989,15 @@ class PoiRepository {
       params: {'q': normalizedQuery, 'lat_input': lat, 'lon_input': lon},
     );
 
-    return (response as Iterable<dynamic>)
+    final pois = (response as Iterable<dynamic>)
         .map<PointOfInterest>(
           (row) => PointOfInterest.fromSupabase(
             Map<String, dynamic>.from(row as Map),
           ),
         )
         .toList(growable: false);
+
+    return filterByRadius(pois);
   }
 
   Future<PointOfInterest> newPoi(Geographic location) async {
@@ -914,8 +1025,60 @@ class PoiRepository {
       geometryType: 'point',
       newPoi: true,
       images: const [],
-      featuredImageUrl: '',
     );
+  }
+
+  Future<List<ImageEntry>> setPoiFeaturedImage({
+    required String poiId,
+    required String imageUrl,
+  }) async {
+    final response = await supabase.rpc(
+      'set_poi_featured_image',
+      params: {'p_poi_id': poiId, 'p_image_url': imageUrl},
+    );
+
+    return (response as List)
+        .map(
+          (image) =>
+              ImageEntry.fromJson(Map<String, dynamic>.from(image as Map)),
+        )
+        .toList(growable: false);
+  }
+
+  Future<String> reviewFeaturedImageChange({
+    required String requestId,
+    required bool approve,
+    String? comment,
+  }) async {
+    final normalizedRequestId = requestId.trim();
+
+    if (normalizedRequestId.isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId');
+    }
+
+    final response = await supabase.rpc(
+      'review_featured_image_change',
+      params: {
+        'p_request_id': normalizedRequestId,
+        'p_approve': approve,
+        'p_comment': comment,
+      },
+    );
+
+    return response as String;
+  }
+
+  Future<String> submitFeaturedImageChange({
+    required String poiId,
+    required String imageUrl,
+    String? reason,
+  }) async {
+    final response = await supabase.rpc(
+      'submit_featured_image_change',
+      params: {'p_poi_id': poiId, 'p_image_url': imageUrl, 'p_reason': reason},
+    );
+
+    return response as String;
   }
 
   Future<PointOfInterest?> loadPoiByOSMId(int osmId) async {
@@ -1356,7 +1519,6 @@ class PoiRepository {
 
     return slugs.toList(growable: false);
   }
-
 
   Future<String> submitCategoryChange({
     required String poiId,

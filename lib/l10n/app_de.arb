@@ -17,7 +17,7 @@
   "cancel": "Abbrechen",
   "categories": "Kategorien",
   "changePassword": "Passwort ändern",
-  "checkEmail": "Bitte prüfe deine E-Mail auf Nachrichten von Supabase Auth und klicke auf den Bestätigungslink. Prüfe auch den Spamordner.\nSollte der Login danach nicht automatisch auslösen, klicke hier in der App auf den Anmelden Button",
+  "checkEmail": "Bitte prüfe deine E-Mail auf Nachrichten von noreply@stadtschreiber.app und klicke auf den Bestätigungslink. Prüfe auch den Spamordner.\nSollte der Login danach nicht automatisch auslösen, klicke hier in der App auf den Anmelden Button",
   "chooseUserName": "Username wählen",
   "confirmDeletionOfPoint": "Punkt wirklich löschen?",
   "city": "Stadt",

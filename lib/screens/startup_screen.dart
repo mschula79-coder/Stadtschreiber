@@ -13,7 +13,6 @@ class StartupScreen extends StatefulWidget {
 
 class _StartupScreenState extends State<StartupScreen> {
   bool _loading = true;
-  // TODO umstellen auf false?
   bool _showWelcome = true;
 
   @override

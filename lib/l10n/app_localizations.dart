@@ -158,7 +158,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkEmail.
   ///
   /// In en, this message translates to:
-  /// **'Please check your email and click the confirmation link. Also check your spam folder.'**
+  /// **'Please check your email and click the confirmation link sent to you from noreply@stadtschreiber.app. Also check your spam folder.'**
   String get checkEmail;
 
   /// No description provided for @chooseUserName.

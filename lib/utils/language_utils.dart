@@ -422,9 +422,33 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return "Gast";
 
     case 'editChangeRequests':
-    return 'Bearbeite Change Requests';
+      return 'Bearbeite Change Requests';
 
+    case 'searchByName':
+      return 'Suche nach Name';
+    case 'searchByAddress':
+      return 'Suche nach Adresse';
+    case 'searchByOSMTag':
+      return 'Suche in OSM nach Tag';
+    case 'searchByOSMName':
+      return 'Suche in OSM nach Name';
+    case 'byName':
+      return 'Name';
+    case 'byAddress':
+      return 'Adresse';
+    case 'byOSMTag':
+      return 'in OSM nach Tag';
+    case 'byOSMName':
+      return 'in OSM nach Name';
+    case 'markAsChecked':
+      return 'Daten als überprüft markieren';
+    case 'confirmPhotoRights':
+      return 'Bildrechte bestätigen';
+    case 'confirmPhotoRightsHeadline':
+      return 'Bestätigung vor dem Hochladen erforderlich';
 
+    case 'confirmPhotoRightsText':
+      return 'Ich bestätige, dass das Bild von mir oder einer mir bekannten Person aufgenommen wurde und dass ich über die erforderlichen Rechte und Einwilligungen verfüge, um es auf Stadtschreiber zu veröffentlichen. Gesichter von Personen, von denen ich keine Einwilligung eingeholt habe, habe ich unkenntlich gemacht, z.B. mit https://www.canva.com/features/photo-blur/.';
     default:
       return 'NO TEXT FOUND FOR $textCode';
   }

@@ -9,6 +9,7 @@ import 'package:stadtschreiber/provider/app_state_provider.dart';
 import 'package:stadtschreiber/provider/categories_localized_provider.dart';
 import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/poi_repository_provider.dart';
+import 'package:stadtschreiber/provider/poi_verification_provider.dart';
 import 'package:stadtschreiber/provider/selected_poi_provider.dart';
 import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/services/debug_service.dart';
@@ -23,6 +24,7 @@ import 'package:stadtschreiber/provider/poi_features_provider.dart';
 import 'package:stadtschreiber/provider/pois_for_categories_provider.dart';
 import 'package:stadtschreiber/provider/radius_filtered_pois_provider.dart';
 import 'package:stadtschreiber/widgets/modal_poi_features_edit.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PoiPanelInfoTab extends ConsumerWidget {
   const PoiPanelInfoTab({super.key});
@@ -42,6 +44,9 @@ class PoiPanelInfoTab extends ConsumerWidget {
     if (selectedPoi == null) return SizedBox.shrink();
 
     final poiFeaturesAsync = ref.watch(poiFeaturesProvider(selectedPoi.id));
+    final verificationAsync = ref.watch(
+      poiVerificationProvider(selectedPoi.id),
+    );
     final location = selectedPoi.location;
 
     return SingleChildScrollView(
@@ -578,6 +583,90 @@ class PoiPanelInfoTab extends ConsumerWidget {
                   ),
                 ),
             ],
+          ),
+
+          const SizedBox(height: 24),
+
+          verificationAsync.when(
+            data: (verification) {
+              final verifiedAtRaw = verification?['verified_at'] as String?;
+              final username = verification?['username'] as String?;
+
+              final verifiedAt = verifiedAtRaw == null
+                  ? null
+                  : DateTime.tryParse(verifiedAtRaw)?.toLocal();
+
+              final dateText = verifiedAt == null
+                  ? 'Noch nicht überprüft'
+                  : '${MaterialLocalizations.of(context).formatMediumDate(verifiedAt)} '
+                        '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(verifiedAt))}';
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Letzte Überprüfung',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.verified_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          verifiedAt == null
+                              ? 'Noch nicht überprüft'
+                              : '$dateText · ${username ?? 'Unbekannter Benutzer'}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (isEditModeEnabled) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.verified),
+                      label: Text(
+                        getText(
+                          'markAsChecked',
+                          languageCode: languageCode,
+                          countryCode: countryCode,
+                        ),
+                      ),
+                      onPressed: () async {
+                        try {
+                          await Supabase.instance.client.rpc(
+                            'verify_poi',
+                            params: {'p_poi_id': selectedPoi.id},
+                          );
+
+                          ref.invalidate(
+                            poiVerificationProvider(selectedPoi.id),
+                          );
+
+                          if (!context.mounted) return;
+                        } catch (error) {
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Überprüfung fehlgeschlagen: $error',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ],
+              );
+            },
+            loading: () => const LinearProgressIndicator(),
+            error: (error, stackTrace) => Text(
+              'Überprüfungsinformationen konnten nicht geladen werden: $error',
+            ),
           ),
         ],
       ),

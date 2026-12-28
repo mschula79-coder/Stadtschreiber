@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkEmail =>
-      'Please check your email and click the confirmation link. Also check your spam folder.';
+      'Please check your email and click the confirmation link sent to you from noreply@stadtschreiber.app. Also check your spam folder.';
 
   @override
   String get chooseUserName => 'Choose username';

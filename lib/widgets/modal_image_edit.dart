@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:stadtschreiber/models/image_entry.dart';
 import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/provider/image_repository_provider.dart';
@@ -43,6 +44,7 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
       text: widget.image.creditsUrl,
     );
     image = widget.image;
+    isFeatured = widget.image.isFeatured;
   }
 
   @override
@@ -55,21 +57,23 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
     super.dispose();
   }
 
-  void _save(PointOfInterest selectedPoi) {
+  Future<void> _save(PointOfInterest selectedPoi) async {
     final title = _titleController.text.trim();
     final url = _urlController.text.trim();
     final enteredBy = _enteredByController.text.trim();
     final creditsName = _creditsNameController.text.trim();
     final creditsUrl = _creditsUrlController.text.trim();
-    final languageCode = ref.watch(localeProvider).languageCode;
-    final countryCode = ref.watch(localeProvider).countryCode;
+
+    final locale = ref.read(localeProvider);
+    final languageCode = locale.languageCode;
+    final countryCode = locale.countryCode;
 
     if (title.isEmpty || url.isEmpty || enteredBy.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             getText(
-              "msgImageEditError",
+              'msgImageEditError',
               languageCode: languageCode,
               countryCode: countryCode,
             ),
@@ -78,27 +82,69 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
       );
       return;
     }
+
+    final imageExists = selectedPoi.images.any(
+      (entry) => entry.url.trim() == url,
+    );
+
+    final featuredChanged = isFeatured != widget.image.isFeatured;
+
+    if (isFeatured && !imageExists) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Bitte das Bild zuerst speichern und anschliessend als Titelbild festlegen.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (!isFeatured && widget.image.isFeatured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Bitte zuerst ein anderes Bild als Titelbild festlegen.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (featuredChanged && isFeatured) {
+      await ref
+          .read(poiRepositoryProvider)
+          .submitFeaturedImageChange(poiId: selectedPoi.id, imageUrl: url);
+
+      final updatedImages = selectedPoi.images
+          .map(
+            (entry) => ImageEntry(
+              title: entry.title,
+              url: entry.url,
+              enteredBy: entry.enteredBy,
+              creditsName: entry.creditsName,
+              creditsUrl: entry.creditsUrl,
+              isFeatured: entry.url.trim() == url,
+            ),
+          )
+          .toList(growable: false);
+
+      final updatedPoi = selectedPoi.copyWith(images: updatedImages);
+
+      ref.read(selectedPoiProvider.notifier).setPoi(updatedPoi);
+      ref.read(visiblePoisProvider.notifier).replacePoi(updatedPoi);
+    }
+
     image = ImageEntry(
       title: title,
       url: url,
       enteredBy: enteredBy,
       creditsName: creditsName,
       creditsUrl: creditsUrl,
+      isFeatured: isFeatured,
     );
 
-    final newPoi = selectedPoi.copyWith(
-      featuredImageUrl: isFeatured ? image.url : null,
-      clearFeaturedImage: !isFeatured,
-    );
-    ref
-        .read(poiRepositoryProvider)
-        .updatePoiDataInSupabase(
-          id: newPoi.id,
-          featuredImageUrl: isFeatured ? image.url : null,
-        );
-
-    ref.read(selectedPoiProvider.notifier).setPoi(newPoi);
-    ref.read(visiblePoisProvider.notifier).replacePoi(newPoi);
+    if (!mounted) return;
 
     Navigator.pop(context, image);
   }
@@ -107,8 +153,6 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
   Widget build(BuildContext context) {
     final imageRepo = ref.read(imageRepositoryProvider);
     final selectedPoi = ref.watch(selectedPoiProvider);
-
-    isFeatured = (selectedPoi?.featuredImageUrl == image.url);
 
     final languageCode = ref.watch(localeProvider).languageCode;
     final countryCode = ref.watch(localeProvider).countryCode;
@@ -180,12 +224,98 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
                       ),
                     ),
                     onPressed: () async {
+                      bool rightsConfirmed = false;
+
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (dialogContext) {
+                          return StatefulBuilder(
+                            builder: (context, setDialogState) {
+                              return PointerInterceptor(
+                                child: AlertDialog(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 400,
+                                  ),
+                                  title: Text(
+                                    getText(
+                                      'confirmPhotoRights',
+                                      languageCode: languageCode,
+                                      countryCode: countryCode,
+                                    ),
+                                  ),
+                                  content: SingleChildScrollView(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          getText(
+                                            'confirmPhotoRightsHeadline',
+                                            languageCode: languageCode,
+                                            countryCode: countryCode,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        CheckboxListTile(
+                                          contentPadding: EdgeInsets.zero,
+                                          controlAffinity:
+                                              ListTileControlAffinity.leading,
+                                          title: Text(
+                                            getText(
+                                              'confirmPhotoRightsText',
+                                              languageCode: languageCode,
+                                              countryCode: countryCode,
+                                            ),
+                                          ),
+                                          value: rightsConfirmed,
+                                          onChanged: (value) {
+                                            setDialogState(() {
+                                              rightsConfirmed = value ?? false;
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(dialogContext, false);
+                                      },
+                                      child: const Text('Abbrechen'),
+                                    ),
+                                    ElevatedButton(
+                                      onPressed: rightsConfirmed
+                                          ? () {
+                                              Navigator.pop(
+                                                dialogContext,
+                                                true,
+                                              );
+                                            }
+                                          : null,
+                                      child: const Text(
+                                        'Bestätigen und fortfahren',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      );
+
+                      if (confirmed != true || !mounted) return;
+
                       final imageEntry = await imageRepo
                           .pickProcessAndUploadImage();
-                      if (imageEntry == null) return;
+
+                      if (imageEntry == null || !mounted) return;
 
                       setState(() {
-                        image = imageEntry; // <— wichtig!
+                        image = imageEntry;
                         _urlController.text = imageEntry.url;
                         _titleController.text = getFilenameNoExtensionFromUrl(
                           imageEntry.url,
@@ -253,22 +383,10 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
                 title: const Text('Featured Image'),
                 value: isFeatured,
                 tileColor: Colors.white,
-
                 onChanged: (newValue) {
-                  final newPoi = selectedPoi!.copyWith(
-                    featuredImageUrl: newValue ? image.url : null,
-                    clearFeaturedImage: !newValue,
-                  );
-
-                  ref
-                      .read(poiRepositoryProvider)
-                      .updatePoiDataInSupabase(
-                        id: newPoi.id,
-                        featuredImageUrl: newValue ? image.url : null,
-                      );
-
-                  ref.read(selectedPoiProvider.notifier).setPoi(newPoi);
-                  ref.read(visiblePoisProvider.notifier).replacePoi(newPoi);
+                  setState(() {
+                    isFeatured = newValue;
+                  });
                 },
               ),
             ],
@@ -289,7 +407,11 @@ class _ImageEditModalState extends ConsumerState<ImageEditModal> {
           ),
         ),
         ElevatedButton(
-          onPressed: () => _save(selectedPoi!),
+          onPressed: selectedPoi == null
+              ? null
+              : () async {
+                  await _save(selectedPoi);
+                },
           child: Text(
             getText(
               "save",

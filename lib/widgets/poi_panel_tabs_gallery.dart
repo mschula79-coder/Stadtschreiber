@@ -26,40 +26,44 @@ class PoiPanelGalleryTab extends ConsumerWidget {
         ref.watch(appStateProvider).isPoiEditMode && isLocalGuide;
 
     final galleryImages = selectedPoi!.images.toList();
-    final imageUrlsNotFeatured = selectedPoi.images
-        .map((img) => img.url)
-        .where((url) => url != selectedPoi.featuredImageUrl)
-        .toList();
-    final imageUrls = selectedPoi.images.map((img) => img.url).toList();
-    final featuredUrl = selectedPoi.featuredImageUrl;
 
-    /*     final featuredImageIndex = selectedPoi.images.indexWhere(
-      (img) => img.url == featuredUrl,
-    ); */
+    final featuredImages = selectedPoi.images
+        .where((image) => image.isFeatured)
+        .toList(growable: false);
+
+    final featuredUrl = featuredImages.isNotEmpty
+        ? featuredImages.first.url
+        : null;
+
+    final imageUrlsNotFeatured = selectedPoi.images
+        .where((image) => !image.isFeatured)
+        .map((image) => image.url)
+        .toList(growable: false);
+
+    final imageUrls = selectedPoi.images
+        .map((image) => image.url)
+        .toList(growable: false);
+
     return SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.fromLTRB(10, 15, 10, 5),
         child: Column(
           children: [
             // Featured image
-            if (selectedPoi.featuredImageUrl == null ||
-                selectedPoi.featuredImageUrl!.isEmpty) ...[
-                  Text(selectedPoi.featuredImageUrl??'null'),
-              SizedBox.shrink(),
+            if (featuredUrl == null || featuredUrl.isEmpty) ...[
+              const SizedBox.shrink(),
             ] else ...[
               GestureDetector(
                 onTap: () => PoiPhotoGalleryModal.open(
                   context,
                   imageUrls: imageUrls,
-                  initialUrl: featuredUrl ?? selectedPoi.images[0].url,
+                  initialUrl: featuredUrl,
                   images: selectedPoi.images,
                 ),
                 child: FutureBuilder<Size>(
-                  future: getImageSize(selectedPoi.featuredImageUrl!),
+                  future: getImageSize(featuredUrl),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                     
-
                       return SizedBox(
                         height: 200,
                         child: Center(
@@ -113,12 +117,10 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                             child: AspectRatio(
                               aspectRatio: aspectRatio,
                               child: Image.network(
-                                selectedPoi.featuredImageUrl!,
+                                featuredUrl,
                                 fit: BoxFit.cover,
                                 alignment: Alignment.topCenter,
                                 errorBuilder: (context, error, stackTrace) {
-                                 
-
                                   return const Center(
                                     child: Icon(
                                       Icons.broken_image_outlined,
@@ -153,6 +155,7 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                         enteredBy: username,
                         creditsName: '',
                         creditsUrl: '',
+                        isFeatured: false
                       ),
                     ),
                   );
@@ -208,6 +211,7 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                         enteredBy: entry.enteredBy,
                         creditsName: entry.creditsName ?? '',
                         creditsUrl: entry.creditsUrl ?? '',
+                        isFeatured: entry.isFeatured,
                       ),
                     ),
                   );
@@ -284,6 +288,13 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                     throw StateError('Das Bild besitzt keinen gültigen Pfad.');
                   }
 
+                  if (entry.isFeatured) {
+                    throw StateError(
+                      'Das aktuelle Titelbild kann nicht gelöscht werden. '
+                      'Bitte zuerst ein anderes Bild als Titelbild festlegen.',
+                    );
+                  }
+
                   await ref
                       .read(poiRepositoryProvider)
                       .submitPoiDataChange(
@@ -294,7 +305,7 @@ class PoiPanelGalleryTab extends ConsumerWidget {
                       );
 
                   final updatedImages = currentPoi.images
-                      .where((image) => image.url != entry.url)
+                      .where((image) => image.url.trim() != path)
                       .toList(growable: false);
 
                   ref

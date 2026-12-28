@@ -37,7 +37,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get checkEmail =>
-      'Bitte prüfe deine E-Mail auf Nachrichten von Supabase Auth und klicke auf den Bestätigungslink. Prüfe auch den Spamordner.\nSollte der Login danach nicht automatisch auslösen, klicke hier in der App auf den Anmelden Button';
+      'Bitte prüfe deine E-Mail auf Nachrichten von noreply@stadtschreiber.app und klicke auf den Bestätigungslink. Prüfe auch den Spamordner.\nSollte der Login danach nicht automatisch auslösen, klicke hier in der App auf den Anmelden Button';
 
   @override
   String get chooseUserName => 'Username wählen';
@@ -748,7 +748,7 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get checkEmail =>
-      'Lueg bitte in dini E-Mail und druck uf dr Bestätigungslink. Lueg au im Spam-Ordner noo.';
+      'Lueg bitte in dini E-Mail vo noreply@stadtschreiber.app und druck uf dr Bestätigungslink. Lueg au im Spam-Ordner noo.';
 
   @override
   String get chooseUserName => 'Benutzername uuswääle';

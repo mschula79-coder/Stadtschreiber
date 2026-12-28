@@ -60,6 +60,10 @@ class MapScreenState extends ConsumerState<MapScreen> {
   double? lastKnownUserLat;
   double? lastKnownUserLon;
 
+  final initialLat = 47.55634;
+  final initialLon = 7.59253;
+  final initialZoom = 13.67;
+
   bool _systemOverlaysAreVisible = false;
 
   StreamSubscription<geo.Position>? _positionSubscription;
@@ -190,8 +194,11 @@ class MapScreenState extends ConsumerState<MapScreen> {
             behavior: HitTestBehavior.opaque,
             child: maplibre.MapLibreMap(
               options: maplibre.MapOptions(
-                initCenter: maplibre.Geographic(lon: 7.59253, lat: 47.55634),
-                initZoom: 13.67,
+                initCenter: maplibre.Geographic(
+                  lon: initialLon,
+                  lat: initialLat,
+                ),
+                initZoom: initialZoom,
                 gestures: maplibre.MapGestures(
                   rotate: false,
                   pan: true,
@@ -206,6 +213,9 @@ class MapScreenState extends ConsumerState<MapScreen> {
 
                 final camera = controller.camera;
 
+                ref
+                    .read(cameraProvider.notifier)
+                    .update(initialLat, initialLon, initialZoom);
                 if (camera != null) {
                   ref
                       .read(poiSearchCenterProvider.notifier)

@@ -11,7 +11,6 @@ class PointOfInterest {
   Geographic location;
   String id;
   final List<String>? categories;
-  final String? featuredImageUrl;
   final List<HistoryEntry> historyEntries;
   final List<ArticleEntry> articles;
   final PoiMetadata metadata;
@@ -32,7 +31,6 @@ class PointOfInterest {
     required this.name,
     required this.location,
     required this.categories,
-    this.featuredImageUrl,
     required this.historyEntries,
     required this.articles,
     required this.metadata,
@@ -47,6 +45,16 @@ class PointOfInterest {
     required newPoi,
     required this.images,
   });
+
+  String? get featuredImageUrl {
+    for (final image in images) {
+      if (image.isFeatured) {
+        return image.url;
+      }
+    }
+
+    return null;
+  }
 
   factory PointOfInterest.fromSupabase(Map<String, dynamic> row) {
     final id = row['id']?.toString();
@@ -130,7 +138,6 @@ class PointOfInterest {
       categories: List<String>.from(
         row['categories'] as List? ?? const <dynamic>[],
       ),
-      featuredImageUrl: row['featured_image_url']?.toString() ?? '',
       historyEntries: historyEntries,
       articles: articles,
       metadata: PoiMetadata(
@@ -203,10 +210,6 @@ class PointOfInterest {
       country: address?.country ?? this.address?.country,
     );
 
-    final newFeatured = clearFeaturedImage == true
-        ? null
-        : (featuredImageUrl ?? this.featuredImageUrl);
-
     final sortedHistory = (historyEntries ?? this.historyEntries).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
 
@@ -217,7 +220,6 @@ class PointOfInterest {
       categories:
           categories ??
           (this.categories != null ? List.from(this.categories!) : null),
-      featuredImageUrl: newFeatured,
       historyEntries: sortedHistory,
       articles: articles ?? List<ArticleEntry>.from(this.articles),
       metadata: metadata ?? this.metadata,
@@ -474,7 +476,6 @@ class PointOfInterest {
     return PointOfInterest(
       id: '-1',
       name: tags['name'] ?? 'Unbenannt',
-      featuredImageUrl: '',
       location: Geographic(lat: lat?.toDouble(), lon: lon?.toDouble()),
 
       // Kategorien aus OSM-Tags ableiten

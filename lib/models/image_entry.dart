@@ -4,6 +4,9 @@ class ImageEntry {
   final String enteredBy;
   final String? creditsName;
   final String? creditsUrl;
+  final bool isFeatured;
+
+  
 
   ImageEntry({
     required this.title,
@@ -11,6 +14,7 @@ class ImageEntry {
     required this.enteredBy,
     this.creditsName,
     this.creditsUrl,
+    this.isFeatured = false
   });
 
   factory ImageEntry.fromJson(Map<String, dynamic> json) {
@@ -20,6 +24,7 @@ class ImageEntry {
       enteredBy: json['entered_by'] ?? '',
       creditsName: json['credits_name'] ?? '',
       creditsUrl: json['credits_Url'] ?? '',
+      isFeatured: json['isFeatured'] ?? false
     );
   }
 
@@ -29,6 +34,7 @@ class ImageEntry {
     'entered_by': enteredBy,
     'credits_name': creditsName,
     'credits_Url': creditsUrl,
+    'isFeatured': isFeatured
   };
 
   

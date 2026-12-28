@@ -37,7 +37,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get checkEmail =>
-      'Veuillez consulter votre e-mail et cliquer sur le lien de confirmation. Vérifiez également votre dossier de courrier indésirable.';
+      'Veuillez consulter votre e-mail de noreply@stadtschreiber.app et cliquer sur le lien de confirmation. Vérifiez également votre dossier de courrier indésirable.';
 
   @override
   String get chooseUserName => 'Choisir un nom d’utilisateur';

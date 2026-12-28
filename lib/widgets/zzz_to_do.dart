@@ -1,9 +1,13 @@
+// MUST
 // TODO RLS for profiles; RPC for role change, Email Dubletten auslesen
-// TODO Brevo emails
+// TODO categorien radius filter prüfen und aufruf bei app start debuggen
+
+// OPTIMIZATIONS
 // TODO r2_cleanup_candidates
 // TODO RPC update articles and images not just delete and add
-// TODO Data Checked feature
-// TODO featuredImage entfernen wenn image gelöscht wird
-// TODO Suche auf direkten umkreis umstellen.
 // TODO Bucket Lists
+// Mdi.pail-outline
+// Mdi.bucket-plus-outline
+// Mdi.bucket-plus
+// Mdi.pail 
 // TODO Local Guide Badges

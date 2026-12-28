@@ -67,14 +67,18 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
     final languageCode = locale.languageCode;
     final countryCode = locale.countryCode;
 
+    final camera = ref.watch(cameraProvider);
+
     final searchParams = (
       query: _searchQuery,
       searchActive: true,
       searchMode: _searchMode,
+      radiusKm: _appliedSearchRadiusKm,
+      lat: camera.lat,
+      lon: camera.lon,
     );
 
-      final searchResults = ref.watch(searchResultsProvider(searchParams));
-
+    final searchResults = ref.watch(searchResultsProvider(searchParams));
 
     final mode = ref.watch(visiblePoisMenuStateProvider).poiSelectionMode;
 
@@ -93,13 +97,13 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
     });
 
     final isAdmin = ref.watch(supabaseUserStateProvider).isAdmin;
-
     final correctedCamera = ref.watch(cameraPositionPanelCorrectedProvider);
 
     return Theme(
       data: Theme.of(context).copyWith(
         listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
       ),
+      // Main Search Tile
       child: ListTileTheme(
         contentPadding: EdgeInsets.zero,
         horizontalTitleGap: 0,
@@ -127,6 +131,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                   .setPoiSelectionMode(PoiSelectionMode.search);
             }
           },
+          // Search Icon and Headline
           title: Row(
             children: [
               Icon(Icons.search, color: Colors.grey.shade600),
@@ -151,6 +156,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                 ),
             ],
           ),
+
           children: [
             const SizedBox(height: 10),
             Padding(
@@ -169,15 +175,36 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                         BoxShadow(color: Colors.black26, blurRadius: 6),
                       ],
                     ),
+                    // Suchtext Eingabe
                     child: TextField(
                       key: const ValueKey<String>('poi_search_text_field'),
                       controller: _searchController,
                       focusNode: _searchFocusNode,
                       autofocus: false,
                       decoration: InputDecoration(
-                        hintText: _searchMode == PoiSearchMode.name
-                            ? 'Suche nach Name'
-                            : 'Suche nach Adresse',
+                        hintText: switch (_searchMode) {
+                          PoiSearchMode.name => getText(
+                            'searchByName',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
+                          PoiSearchMode.address => getText(
+                            'searchByAddress',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
+                          PoiSearchMode.osmtag => getText(
+                            'searchByOSMTag',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
+                          PoiSearchMode.osmname => getText(
+                            'searchByOSMName',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
+                        },
+
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
                         isDense: true,
@@ -191,6 +218,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                       },
                     ),
                   ),
+                  // Auswahl Searchmode
                   RadioGroup<PoiSearchMode>(
                     groupValue: _searchMode,
                     onChanged: (value) {
@@ -210,14 +238,20 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                           onTap: () {
                             _setSearchMode(PoiSearchMode.name);
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Radio<PoiSearchMode>(
                                 value: PoiSearchMode.name,
                                 visualDensity: VisualDensity.compact,
                               ),
-                              Text('Nach Name'),
+                              Text(
+                                getText(
+                                  'byName',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -226,17 +260,69 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                           onTap: () {
                             _setSearchMode(PoiSearchMode.address);
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Radio<PoiSearchMode>(
                                 value: PoiSearchMode.address,
                                 visualDensity: VisualDensity.compact,
                               ),
-                              Text('Nach Adresse'),
+                              Text(
+                                getText(
+                                  'byAddress',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
                             ],
                           ),
                         ),
+                        ref.read(supabaseUserStateProvider).isLocalGuide
+                            ? InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () {
+                                  _setSearchMode(PoiSearchMode.osmname);
+                                },
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Radio<PoiSearchMode>(
+                                      value: PoiSearchMode.osmname,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    Text(
+                                      getText(
+                                        'byOSMName',
+                                        languageCode: languageCode,
+                                        countryCode: countryCode,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : SizedBox.shrink(),
+                        /* InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () {
+                            _setSearchMode(PoiSearchMode.osmtag);
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Radio<PoiSearchMode>(
+                                value: PoiSearchMode.osmtag,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              Text(
+                                getText(
+                                  'byOSMTag',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ), */
                       ],
                     ),
                   ),
@@ -309,7 +395,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
             if (_searchQuery.isNotEmpty)
               searchResults.when(
                 data: (foundPois) {
-                  final radiusMeters = _appliedSearchRadiusKm * 1000;
+                  final radiusMeters = searchParams.radiusKm * 1000;
 
                   final filteredPois = foundPois
                       .where((poi) {
