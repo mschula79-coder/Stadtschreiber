@@ -3,7 +3,6 @@ import '../services/geo_service.dart';
 import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/repositories/poi_repository.dart';
 import 'package:stadtschreiber/services/debug_service.dart';
-import 'package:stadtschreiber/utils/osm_utils.dart';
 
 class PoiService {
   PoiService(this.repo);
@@ -22,53 +21,6 @@ class PoiService {
     // Adresse wird über die Queue geladen.
     final fresh = await repo.loadPoiById(poi.id);
     return fresh!;
-  }
-
-  Future<PointOfInterest> ensurePoiHasAddress(PointOfInterest poi) async {
-    if (poi.address?.houseNumber != null && poi.address!.houseNumber!.isNotEmpty) {
-      return poi;
-    }
-
-    final address = await fetchStructuredAddressFromOSM(
-      poi.location.lat,
-      poi.location.lon,
-    );
-
-    if (address == null) {
-      return poi;
-    }
-
-    await repo.updatePoiAddressInSupabase(poi.id, address);
-
-    return poi.copyWith(address: address);
-  }
-
-  Future<PointOfInterest> toggleCategory({
-    required PointOfInterest selPoi,
-    required String categorySlug,
-    required bool enabled,
-  }) async {
-    // 1. Update local list
-    final updatedCategories = [...selPoi.categories!];
-
-    if (enabled) {
-      if (!updatedCategories.contains(categorySlug)) {
-        updatedCategories.add(categorySlug);
-      }
-    } else {
-      updatedCategories.remove(categorySlug);
-    }
-
-    await repo.updatePoiCategories(
-      poiId: selPoi.id,
-      categories: updatedCategories,
-    );
-
-    DebugService.log(
-      'PoiController.toggleCategory - selectedPoi: $selPoi.name',
-    );
-
-    return selPoi.copyWith(categories: updatedCategories);
   }
 
   Future<int?> findPoiPointIndexAtGeoPosition(

@@ -247,7 +247,6 @@ class PointOfInterest {
       'name': name,
       'lat': location.lat,
       'lon': location.lon,
-      'categories': categories,
       'featured_image_url': featuredImageUrl,
       'history': historyEntries.map((e) => e.toJson()).toList(),
       'articles': articles.map((e) => e.toJson()).toList(),
@@ -479,16 +478,7 @@ class PointOfInterest {
       location: Geographic(lat: lat?.toDouble(), lon: lon?.toDouble()),
 
       // Kategorien aus OSM-Tags ableiten
-      categories: [
-        tags['amenity'],
-        tags['shop'],
-        tags['tourism'],
-        tags['historic'],
-        tags['leisure'],
-        tags['building'],
-        tags['place'],
-        tags['highway'],
-      ].whereType<String>().toList(),
+      categories: [],
       historyEntries: [],
       articles: [],
       metadata: PoiMetadata(attributes: json),

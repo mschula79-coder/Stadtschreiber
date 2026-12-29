@@ -244,8 +244,6 @@ final favoritePoisForListProvider =
             name,
             lat,
             lon,
-            categories,
-            featured_image_url,
             street,
             house_number,
             postcode,

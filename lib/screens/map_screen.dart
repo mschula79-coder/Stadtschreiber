@@ -8,7 +8,6 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:stadtschreiber/layout/app_breakpoints.dart';
 import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/models/poi_selection_modes.dart';
-import 'package:stadtschreiber/provider/address_lookup_queue_provider.dart';
 import 'package:stadtschreiber/provider/app_state_provider.dart';
 import 'package:stadtschreiber/provider/categories_menu_provider.dart';
 import 'package:stadtschreiber/provider/categories_provider.dart';
@@ -700,7 +699,6 @@ class MapScreenState extends ConsumerState<MapScreen> {
       visiblePoisProvider,
       (prev, next) {
         // next IST bereits die Liste der sichtbaren POIs
-        final pois = next;
 
         final controller = mapController;
         if (controller == null) {
@@ -716,13 +714,6 @@ class MapScreenState extends ConsumerState<MapScreen> {
           addDistrictsLayer();
         } else {
           removeDistrictsLayer();
-        }
-
-        final lookupQueue = ref.read(addressLookupQueueProvider.notifier);
-        for (final poi in pois) {
-          if (poi.address?.displayAddress() == null) {
-            lookupQueue.enqueue(poi);
-          }
         }
       },
     );

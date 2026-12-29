@@ -131,7 +131,7 @@ Future<List<dynamic>> searchNearbyOverpassName({
 
   final overpassQuery =
       '''
-[out:json][timeout:25];
+[out:json][timeout:10];
 (
   node["name"~"$searchTerm",i]($south,$west,$north,$east);
   way["name"~"$searchTerm",i]($south,$west,$north,$east);
@@ -142,14 +142,16 @@ out center;
 
   final url = Uri.parse("https://overpass-api.de/api/interpreter");
 
+
+
   final response = await http.post(
     url,
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "StadtschreiberApp/1.0 (Basel)",
     },
     body: {"data": overpassQuery},
   );
+
 
   if (response.statusCode == 200 && response.body.isNotEmpty) {
     final json = jsonDecode(response.body);
@@ -255,9 +257,9 @@ String buildOverpassQueryForTag({
   required double lat,
   required double lon,
   required String query, // cleanedQuery
-  required double radiusKm
+  required double radiusKm,
 }) {
-  final box = createViewbox(lat, lon,  (radiusKm * 1000).toInt());
+  final box = createViewbox(lat, lon, (radiusKm * 1000).toInt());
 
   final south = box['bottom'];
   final west = box['left'];

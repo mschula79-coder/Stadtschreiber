@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:stadtschreiber/models/poi.dart';
-import 'package:stadtschreiber/provider/address_lookup_queue_provider.dart';
 import 'package:stadtschreiber/provider/poi_repository_provider.dart';
 import 'package:stadtschreiber/provider/poi_service_provider.dart';
 import 'package:stadtschreiber/services/geo_service.dart';
@@ -17,75 +16,77 @@ typedef SearchResultsParams = ({
   double lon,
 });
 
-final rawSearchResultsProvider = FutureProvider.autoDispose
-    .family<List<PointOfInterest>, SearchResultsParams>((ref, params) async {
-      if (!params.searchActive || params.query.isEmpty) {
-        return const <PointOfInterest>[];
+final rawSearchResultsProvider =
+    FutureProvider.family<List<PointOfInterest>, SearchResultsParams>((
+      ref,
+      params,
+    ) async {
+      
+      try {
+        if (!params.searchActive || params.query.isEmpty) {
+          return const <PointOfInterest>[];
+        }
+
+        final query = params.query.trim();
+
+        if (query.isEmpty) {
+          return const <PointOfInterest>[];
+        }
+        final repository = ref.read(poiRepositoryProvider);
+
+        final List<PointOfInterest> pois;
+
+        switch (params.searchMode) {
+          case PoiSearchMode.name:
+            pois = await repository.searchSupabasePoisByName(
+              query,
+              params.lat,
+              params.lon,
+              params.radiusKm,
+            );
+            return List<PointOfInterest>.unmodifiable(pois);
+
+          case PoiSearchMode.address:
+            pois = await repository.searchPoisByAddress(
+              query,
+              params.lat,
+              params.lon,
+              params.radiusKm,
+            );
+            return List<PointOfInterest>.unmodifiable(pois);
+
+          case PoiSearchMode.osmname:
+            pois = await repository.searchPoisOverpass(
+              query,
+              params.lat,
+              params.lon,
+              PoiSearchMode.osmname,
+              params.radiusKm,
+            );
+
+          case PoiSearchMode.osmtag:
+            pois = await repository.searchPoisOverpass(
+              query,
+              params.lat,
+              params.lon,
+              PoiSearchMode.osmtag,
+              params.radiusKm,
+            );
+        }
+        // Only for OSM Search
+        final poiService = ref.read(poiServiceProvider);
+        final processed = await Future.wait(
+          pois.map((poi) async {
+            final checked = await poiService.checkForDuplicates(poi);
+
+            return checked;
+          }),
+        );
+
+        return List<PointOfInterest>.unmodifiable(processed);
+      } catch (error) {
+        rethrow;
       }
-
-      final query = params.query.trim();
-
-      if (query.isEmpty) {
-        return const <PointOfInterest>[];
-      }
-      final repository = ref.read(poiRepositoryProvider);
-
-      final List<PointOfInterest> pois;
-
-      switch (params.searchMode) {
-        case PoiSearchMode.name:
-          pois = await repository.searchSupabasePoisByName(
-            query,
-            params.lat,
-            params.lon,
-            params.radiusKm,
-          );
-          return List<PointOfInterest>.unmodifiable(pois);
-
-        case PoiSearchMode.address:
-          pois = await repository.searchPoisByAddress(
-            query,
-            params.lat,
-            params.lon,
-            params.radiusKm,
-          );
-          return List<PointOfInterest>.unmodifiable(pois);
-
-        case PoiSearchMode.osmname:
-          pois = await repository.searchPoisOverpass(
-            query,
-            params.lat,
-            params.lon,
-            PoiSearchMode.osmname,
-            params.radiusKm,
-          );
-
-        case PoiSearchMode.osmtag:
-          pois = await repository.searchPoisOverpass(
-            query,
-            params.lat,
-            params.lon,
-            PoiSearchMode.osmtag,
-            params.radiusKm,
-          );
-      }
-
-      // Only for OSM Search
-      final poiService = ref.read(poiServiceProvider);
-      final addressLookupQueue = ref.read(addressLookupQueueProvider.notifier);
-      final processed = await Future.wait(
-        pois.map((poi) async {
-          final checked = await poiService.checkForDuplicates(poi);
-
-          if (checked.address?.displayAddress() == null) {
-            addressLookupQueue.enqueue(checked);
-          }
-
-          return checked;
-        }),
-      );
-
-      return List<PointOfInterest>.unmodifiable(processed);
     });
 
 final searchResultsProvider = Provider.autoDispose

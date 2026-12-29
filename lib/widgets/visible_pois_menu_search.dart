@@ -46,8 +46,8 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
   Timer? _searchDebounce;
   Timer? _radiusDebounce;
 
-  double _searchRadiusKm = 5;
-  double _appliedSearchRadiusKm = 5;
+  double _searchRadiusKm = 2;
+  double _appliedSearchRadiusKm = 2;
 
   PoiSearchMode _searchMode = PoiSearchMode.name;
 
@@ -69,13 +69,17 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
 
     final camera = ref.watch(cameraProvider);
 
+    double roundCoordinate(double value) {
+      return (value * 1000).round() / 1000;
+    }
+
     final searchParams = (
       query: _searchQuery,
       searchActive: true,
       searchMode: _searchMode,
       radiusKm: _appliedSearchRadiusKm,
-      lat: camera.lat,
-      lon: camera.lon,
+      lat: roundCoordinate(camera.lat),
+      lon: roundCoordinate(camera.lon),
     );
 
     final searchResults = ref.watch(searchResultsProvider(searchParams));
@@ -329,69 +333,64 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                 ],
               ),
             ),
-            if (_searchQuery.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.radar,
-                          size: 20,
-                          color: Colors.black54,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${getText('searchRadius', languageCode: languageCode, countryCode: countryCode)}: ${_formatRadius(_searchRadiusKm)}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.radar, size: 20, color: Colors.black54),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '${getText('searchRadius', languageCode: languageCode, countryCode: countryCode)}: ${_formatRadius(_searchRadiusKm)}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                      ],
-                    ),
-                    Slider(
-                      min: 0.5,
-                      max: 20,
-                      divisions: null,
-                      value: _searchRadiusKm,
-                      label: _formatRadius(_searchRadiusKm),
-                      onChanged: (value) {
-                        _radiusDebounce?.cancel();
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    min: 0.5,
+                    max: 20,
+                    divisions: null,
+                    value: _searchRadiusKm,
+                    label: _formatRadius(_searchRadiusKm),
+                    onChanged: (value) {
+                      _radiusDebounce?.cancel();
 
-                        setState(() {
-                          _searchRadiusKm = value;
-                        });
+                      setState(() {
+                        _searchRadiusKm = value;
+                      });
 
-                        _radiusDebounce = Timer(
-                          const Duration(milliseconds: 500),
-                          () {
-                            if (!mounted) {
-                              return;
-                            }
+                      _radiusDebounce = Timer(
+                        const Duration(milliseconds: 500),
+                        () {
+                          if (!mounted) {
+                            return;
+                          }
 
-                            setState(() {
-                              _appliedSearchRadiusKm = _searchRadiusKm;
-                            });
-                          },
-                        );
-                      },
-                      onChangeEnd: (value) {
-                        _radiusDebounce?.cancel();
+                          setState(() {
+                            _appliedSearchRadiusKm = _searchRadiusKm;
+                          });
+                        },
+                      );
+                    },
+                    onChangeEnd: (value) {
+                      _radiusDebounce?.cancel();
 
-                        setState(() {
-                          _searchRadiusKm = value;
-                          _appliedSearchRadiusKm = value;
-                        });
-                      },
-                    ),
-                  ],
-                ),
+                      setState(() {
+                        _searchRadiusKm = value;
+                        _appliedSearchRadiusKm = value;
+                      });
+                    },
+                  ),
+                ],
               ),
+            ),
             if (_searchQuery.isNotEmpty)
               searchResults.when(
                 data: (foundPois) {

@@ -363,11 +363,7 @@ class PoiRepository {
     final originalId = poi.id;
     final originalNewPoi = poi.newPoi;
 
-    final categorySlugs = <String>{...?poi.categories}
-        .map((slug) => slug.trim())
-        .where((slug) => slug.isNotEmpty)
-        .toList(growable: false);
-
+    
     final map = Map<String, dynamic>.from(poi.toMap());
 
     map.remove('id');
@@ -384,8 +380,7 @@ class PoiRepository {
 
       createdPoiId = result['id'] as String;
 
-      await updatePoiCategories(poiId: createdPoiId, categories: categorySlugs);
-
+  
       poi.id = createdPoiId;
       poi.newPoi = true;
 
@@ -877,6 +872,8 @@ class PoiRepository {
     PoiSearchMode mode,
     double radiusKm,
   ) async {
+    
+
     final normalizedQuery = query.trim();
 
     if (normalizedQuery.isEmpty) {
@@ -894,20 +891,6 @@ class PoiRepository {
       throw ArgumentError('Ungültige Suchkoordinaten oder Suchradius');
     }
 
-    List<PointOfInterest> filterByRadius(List<PointOfInterest> pois) {
-      return List<PointOfInterest>.unmodifiable(
-        pois.where(
-          (poi) => _isWithinSearchRadius(
-            poi.location.lat,
-            poi.location.lon,
-            lat,
-            lon,
-            radiusKm,
-          ),
-        ),
-      );
-    }
-
     if (mode == PoiSearchMode.osmtag) {
       final cleanedQuery = normalizedQuery
           .replaceFirst(RegExp(r'^osm\s+tag\s+', caseSensitive: false), '')
@@ -917,21 +900,19 @@ class PoiRepository {
         return const <PointOfInterest>[];
       }
 
-      final osmResult = await searchNearbyOverpassTag(
+      final results = await searchNearbyOverpassTag(
         lat: lat,
         lon: lon,
         cleanedQuery: cleanedQuery,
         radiusKm: radiusKm,
       );
 
-      final pois = (osmResult as Iterable<dynamic>)
+      return results
           .map<PointOfInterest>(
             (row) =>
                 PointOfInterest.fromOSM(Map<String, dynamic>.from(row as Map)),
           )
           .toList(growable: false);
-
-      return filterByRadius(pois);
     }
 
     if (mode == PoiSearchMode.osmname) {
@@ -943,21 +924,19 @@ class PoiRepository {
         return const <PointOfInterest>[];
       }
 
-      final osmResult = await searchNearbyOverpassName(
+      final results = await searchNearbyOverpassName(
         lat: lat,
         lon: lon,
         searchTerm: cleanedQuery,
         radiusKm: radiusKm,
       );
 
-      final pois = (osmResult as Iterable<dynamic>)
+      return results
           .map<PointOfInterest>(
             (row) =>
                 PointOfInterest.fromOSM(Map<String, dynamic>.from(row as Map)),
           )
           .toList(growable: false);
-
-      return filterByRadius(pois);
     }
 
     if (normalizedQuery.toLowerCase().startsWith('osmb ')) {
@@ -967,21 +946,19 @@ class PoiRepository {
         return const <PointOfInterest>[];
       }
 
-      final osmResult = await searchNearbyStreetBuildings(
+      final results = await searchNearbyStreetBuildings(
         searchTerm: cleanedQuery,
         lat: lat,
         lon: lon,
         radiusKm: radiusKm,
       );
 
-      final pois = (osmResult as Iterable<dynamic>)
+      return results
           .map<PointOfInterest>(
             (row) =>
                 PointOfInterest.fromOSM(Map<String, dynamic>.from(row as Map)),
           )
           .toList(growable: false);
-
-      return filterByRadius(pois);
     }
 
     final response = await supabase.rpc(
@@ -989,15 +966,13 @@ class PoiRepository {
       params: {'q': normalizedQuery, 'lat_input': lat, 'lon_input': lon},
     );
 
-    final pois = (response as Iterable<dynamic>)
+    return (response as Iterable<dynamic>)
         .map<PointOfInterest>(
           (row) => PointOfInterest.fromSupabase(
             Map<String, dynamic>.from(row as Map),
           ),
         )
         .toList(growable: false);
-
-    return filterByRadius(pois);
   }
 
   Future<PointOfInterest> newPoi(Geographic location) async {
@@ -1007,7 +982,6 @@ class PoiRepository {
           'name': 'newPOI',
           'lat': location.lat,
           'lon': location.lon,
-          'featured_image_url': '',
         })
         .select()
         .single();
