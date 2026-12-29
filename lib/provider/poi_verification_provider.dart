@@ -16,13 +16,12 @@ final poiVerificationProvider =
       String? username;
 
       if (verifiedBy != null) {
-        final profile = await supabase
-            .from('profiles')
-            .select('username')
-            .eq('id', verifiedBy)
-            .maybeSingle();
-
-        username = profile?['username'] as String?;
+        username =
+            await supabase.rpc(
+                  'get_public_username',
+                  params: {'p_user_id': verifiedBy},
+                )
+                as String?;
       }
 
       return {

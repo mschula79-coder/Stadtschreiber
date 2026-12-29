@@ -130,17 +130,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               icon: Icon(Icons.person_outline),
                             ),
-                            ButtonSegment(
-                              value: RegistrationType.localGuide,
-                              label: Text(
-                                getText(
-                                  'localGuide',
-                                  countryCode: countryCode,
-                                  languageCode: languageCode,
+                            if (appUser.isUser)
+                              ButtonSegment(
+                                value: RegistrationType.localGuide,
+                                label: Text(
+                                  getText(
+                                    'localGuide',
+                                    countryCode: countryCode,
+                                    languageCode: languageCode,
+                                  ),
                                 ),
+                                icon: Icon(Icons.explore),
                               ),
-                              icon: Icon(Icons.explore),
-                            ),
                           ],
                           selected: {registrationType},
                           onSelectionChanged: (selection) {
@@ -219,10 +220,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                           value ?? false;
                                                     });
                                                   },
-                                                  title: Text(getText(
-                                                    'localGuideCommitment1',
-                                                    countryCode: countryCode,
-                                                    languageCode: languageCode,)
+                                                  title: Text(
+                                                    getText(
+                                                      'localGuideCommitment1',
+                                                      countryCode: countryCode,
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                                 CheckboxListTile(
@@ -237,8 +241,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     getText(
                                                       'localGuideCommitment2',
                                                       countryCode: countryCode,
-                                                      languageCode: languageCode,
-                                                    )
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                                 CheckboxListTile(
@@ -253,8 +258,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     getText(
                                                       'localGuideCommitment3',
                                                       countryCode: countryCode,
-                                                      languageCode: languageCode,
-                                                    )
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                                 CheckboxListTile(
@@ -269,8 +275,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     getText(
                                                       'localGuideCommitment4',
                                                       countryCode: countryCode,
-                                                      languageCode: languageCode,
-                                                    )
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                                 CheckboxListTile(
@@ -285,8 +292,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     getText(
                                                       'localGuideCommitment5',
                                                       countryCode: countryCode,
-                                                      languageCode: languageCode,
-                                                    )
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                                 CheckboxListTile(
@@ -301,8 +309,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     getText(
                                                       'localGuideCommitment6',
                                                       countryCode: countryCode,
-                                                      languageCode: languageCode,
-                                                    )
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                                 CheckboxListTile(
@@ -317,8 +326,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     getText(
                                                       'localGuideCommitment7',
                                                       countryCode: countryCode,
-                                                      languageCode: languageCode,
-                                                    )
+                                                      languageCode:
+                                                          languageCode,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -332,11 +342,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                 dialogContext,
                                               ).pop(false);
                                             },
-                                            child: Text(getText(
-                                              'cancel',
-                                              countryCode: countryCode,
-                                              languageCode: languageCode,
-                                            )),
+                                            child: Text(
+                                              getText(
+                                                'cancel',
+                                                countryCode: countryCode,
+                                                languageCode: languageCode,
+                                              ),
+                                            ),
                                           ),
                                           ElevatedButton(
                                             onPressed: allChecked
@@ -346,11 +358,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                                     ).pop(true);
                                                   }
                                                 : null,
-                                            child: Text(getText(
-                                              'accept',
-                                              countryCode: countryCode,
-                                              languageCode: languageCode,
-                                            )),
+                                            child: Text(
+                                              getText(
+                                                'accept',
+                                                countryCode: countryCode,
+                                                languageCode: languageCode,
+                                              ),
+                                            ),
                                           ),
                                         ],
                                       );
@@ -368,8 +382,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     accepted ?? false;
                               });
                             },
-                            title: Text(getText(
-                              'localGuideCommitment8', languageCode: languageCode, countryCode: countryCode) 
+                            title: Text(
+                              getText(
+                                'localGuideCommitment8',
+                                languageCode: languageCode,
+                                countryCode: countryCode,
+                              ),
                             ),
                           ),
                         ] else
@@ -457,12 +475,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               padding: const EdgeInsets.only(bottom: 16),
                               child: Text(
                                 getText(
-                                  'checkEmail',
+                                  'registrationEmailNotice',
                                   languageCode: languageCode,
                                   countryCode: countryCode,
                                 ),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: Colors.green),
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
+                                ),
                               ),
                             ),
 
@@ -548,15 +570,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           width: double.infinity,
                           child: OutlinedButton(
                             onPressed: () {
-                              Navigator.pop(context);
+                              Navigator.pushReplacementNamed(context, '/login');
+
                             },
                             child: Padding(
                               padding: EdgeInsets.all(12),
-                              child: Text(getText(
-                                'backToLogin',
-                                languageCode: languageCode,
-                                countryCode: countryCode,
-                              )),
+                              child: Text(
+                                getText(
+                                  'backToLogin',
+                                  languageCode: languageCode,
+                                  countryCode: countryCode,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -573,22 +598,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!mounted) {
-      return;
-    }
+    if (!mounted || loading) return;
 
     final languageCode = ref.read(localeProvider).languageCode;
-
     final countryCode = ref.read(localeProvider).countryCode;
 
     if (registrationType == RegistrationType.localGuide &&
         !localGuideRequirementsAccepted) {
       setState(() {
-        errorMessage =
-            getText(
-          'localGuideRequirementsNotAccepted',languageCode: languageCode, countryCode: countryCode,);
+        errorMessage = getText(
+          'localGuideRequirementsNotAccepted',
+          languageCode: languageCode,
+          countryCode: countryCode,
+        );
       });
-
       return;
     }
 
@@ -600,7 +623,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           countryCode: countryCode,
         );
       });
-
       return;
     }
 
@@ -614,51 +636,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           languageCode: languageCode,
           countryCode: countryCode,
         ),
-        getText(
-          'note',
-          languageCode: languageCode,
-          countryCode: countryCode,
-        ),
+        getText('note', languageCode: languageCode, countryCode: countryCode),
       );
       return;
     }
 
-    final existingUser = await Supabase.instance.client
-        .from('profiles')
-        .select('id')
-        .ilike('username', username)
-        .maybeSingle();
-
-    if (existingUser != null) {
-      setState(() {
-        errorMessage = getText(
-          'usernameTaken',
-          languageCode: languageCode,
-          countryCode: countryCode,
-        );
-      });
-
-      return;
-    }
-
-    final existingEmail = await Supabase.instance.client
-        .from('profiles')
-        .select('id')
-        .eq('email', emailController.text.trim().toLowerCase())
-        .maybeSingle();
-
-    if (existingEmail != null) {
-      setState(() {
-        errorMessage =
-            getText(
-          'emailAlreadyExists',
-          languageCode: languageCode,
-          countryCode: countryCode,
-        );
-      });
-
-      return;
-    }
+    final email = emailController.text.trim().toLowerCase();
 
     setState(() {
       loading = true;
@@ -667,58 +650,76 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      final response = await Supabase.instance.client.auth.signUp(
-        email: emailController.text.trim().toLowerCase(),
-        password: passwordController.text,
-        emailRedirectTo: getAuthRedirectUrl(),
-        data: {
-          'username': username,
-          'role': registrationType == RegistrationType.localGuide
-              ? 'local_guide'
-              : 'user',
-        },
-      );
+      final usernameTaken =
+          await Supabase.instance.client.rpc(
+                'is_username_taken',
+                params: {'p_username': username},
+              )
+              as bool;
 
-      final user = response.user;
+      if (!mounted) return;
 
-      if (user == null) {
-        throw AuthException(getText(
-          'authRegistrationFailed',
-          languageCode: languageCode,
-          countryCode: countryCode,
-        ));
+      if (usernameTaken) {
+        setState(() {
+          errorMessage = getText(
+            'usernameTaken',
+            languageCode: languageCode,
+            countryCode: countryCode,
+          );
+        });
+        return;
       }
 
-      final storedUsername = user.userMetadata?['username']?.toString().trim();
+      final response = await Supabase.instance.client.auth.signUp(
+        email: email,
+        password: passwordController.text,
+        emailRedirectTo: getAuthRedirectUrl(),
+        data: {'username': username, 'role': 'user'},
+      );
 
-      if (storedUsername != username) {
-        await Supabase.instance.client.auth.updateUser(
-          UserAttributes(data: {'username': username}),
+      if (response.user == null) {
+        throw AuthException(
+          getText(
+            'authRegistrationFailed',
+            languageCode: languageCode,
+            countryCode: countryCode,
+          ),
         );
       }
 
       final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('last_email', email);
 
-      await prefs.setString(
-        'last_email',
-        emailController.text.trim().toLowerCase(),
-      );
-
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       setState(() {
-        if (response.session == null) {
-          setState(() {
-            checkEmail = true;
-          });
-        }
+        checkEmail = response.session == null;
       });
-    } catch (error) {
-      if (!mounted) {
-        return;
+    } on AuthException catch (error) {
+      if (!mounted) return;
+
+      final alreadyRegistered =
+          error.code == 'user_already_exists' ||
+          error.message.toLowerCase().contains('already registered');
+
+      if (alreadyRegistered) {
+        setState(() {
+          checkEmail = true;
+          errorMessage = null;
+        });
+      } else {
+        setState(() {
+          errorMessage = getAuthErrorMessage(
+            error,
+            languageCode,
+            countryCode,
+            operation: AuthOperation.registration,
+          );
+        });
       }
+    } catch (error) {
+      if (!mounted) return;
+
       setState(() {
         errorMessage = getAuthErrorMessage(
           error,
@@ -743,9 +744,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     if (!localGuideRequirementsAccepted) {
       setState(() {
-        errorMessage =
-            getText(
-          'localGuideRequirementsNotAccepted',languageCode: ref.read(localeProvider).languageCode, countryCode: ref.read(localeProvider).countryCode,);
+        errorMessage = getText(
+          'localGuideRequirementsNotAccepted',
+          languageCode: ref.read(localeProvider).languageCode,
+          countryCode: ref.read(localeProvider).countryCode,
+        );
       });
       return;
     }
@@ -769,10 +772,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      await Supabase.instance.client
-          .from('profiles')
-          .update({'role': 'local_guide'})
-          .eq('id', appUser.userid);
+      await Supabase.instance.client.rpc('register_as_local_guide');
 
       await ref.read(supabaseUserStateProvider.notifier).loadProfile();
 
@@ -782,11 +782,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
       await messageBox(
         context,
-        '${getText(
-          'localGuideRegistrationSuccess',
-          languageCode: ref.read(localeProvider).languageCode,
-          countryCode: ref.read(localeProvider).countryCode,
-        )} ${appUser.username}!',
+        '${getText('localGuideRegistrationSuccess', languageCode: ref.read(localeProvider).languageCode, countryCode: ref.read(localeProvider).countryCode)} ${appUser.username}!',
         getText(
           'note',
           languageCode: ref.read(localeProvider).languageCode,
@@ -931,7 +927,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           'note',
           languageCode: ref.read(localeProvider).languageCode,
           countryCode: ref.read(localeProvider).countryCode,
-        )
+        ),
       );
     } on AuthException catch (error) {
       if (!mounted) {
@@ -954,12 +950,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
 
       setState(() {
-        errorMessage =
-            getText(
-              'authEmailConfirmationFailed',
-              languageCode: ref.read(localeProvider).languageCode,
-              countryCode: ref.read(localeProvider).countryCode,
-            );
+        errorMessage = getText(
+          'authEmailConfirmationFailed',
+          languageCode: ref.read(localeProvider).languageCode,
+          countryCode: ref.read(localeProvider).countryCode,
+        );
       });
     } finally {
       if (mounted) {

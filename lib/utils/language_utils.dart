@@ -449,6 +449,9 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
 
     case 'confirmPhotoRightsText':
       return 'Ich bestätige, dass das Bild von mir oder einer mir bekannten Person aufgenommen wurde und dass ich über die erforderlichen Rechte und Einwilligungen verfüge, um es auf Stadtschreiber zu veröffentlichen. Gesichter von Personen, von denen ich keine Einwilligung eingeholt habe, habe ich unkenntlich gemacht, z.B. mit https://www.canva.com/features/photo-blur/.';
+
+    case 'registrationEmailNotice':
+      return "Falls für diese E-Mail-Adresse eine Registrierung möglich ist, erhältst du eine Bestätigungs-E-Mail. Wenn du bereits ein Konto besitzt, kannst du dich anmelden oder dein Passwort zurücksetzen.";
     default:
       return 'NO TEXT FOUND FOR $textCode';
   }
