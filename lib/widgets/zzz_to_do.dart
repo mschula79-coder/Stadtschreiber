@@ -1,6 +1,5 @@
 // MUST
 // TODO RLS for profiles; RPC for role change, Email Dubletten auslesen
-// TODO categorien radius filter prüfen und aufruf bei app start debuggen
 
 // OPTIMIZATIONS
 // TODO r2_cleanup_candidates

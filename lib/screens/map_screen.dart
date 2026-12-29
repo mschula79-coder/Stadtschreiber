@@ -210,19 +210,12 @@ class MapScreenState extends ConsumerState<MapScreen> {
               onMapCreated: (controller) async {
                 mapController = controller;
 
-                final camera = controller.camera;
-
                 ref
                     .read(cameraProvider.notifier)
                     .update(initialLat, initialLon, initialZoom);
-                if (camera != null) {
-                  ref
-                      .read(poiSearchCenterProvider.notifier)
-                      .setCenter(
-                        lat: camera.center.lat,
-                        lon: camera.center.lon,
-                      );
-                }
+                ref
+                    .read(poiSearchCenterProvider.notifier)
+                    .setCenter(lat: initialLat, lon: initialLon);
 
                 if (lastKnownUserLat != null && lastKnownUserLon != null) {
                   final screen = controller.toScreenLocation(
