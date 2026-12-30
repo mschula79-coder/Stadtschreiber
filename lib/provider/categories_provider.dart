@@ -100,18 +100,24 @@ final categoryCriteriaForSlugsProvider = FutureProvider.autoDispose
         return const <CategoryCriteriaEntry>[];
       }
 
-      final categories = ref.watch(
-        categoriesProvider.select((state) => state.categories),
-      );
+      final categoryPaths = ref.watch(categoryPathsBySlugProvider);
 
       final uniqueCategoriesById = <String, CategoryNode>{};
 
       for (final categorySlug in categorySlugs) {
-        final categoryPath = _findCategoryPathBySlug(categories, categorySlug);
+        final categoryPath = categoryPaths[categorySlug];
+
+        if (categoryPath == null) {
+          continue;
+        }
 
         for (final category in categoryPath) {
           uniqueCategoriesById.putIfAbsent(category.id, () => category);
         }
+      }
+
+      if (uniqueCategoriesById.isEmpty) {
+        return const <CategoryCriteriaEntry>[];
       }
 
       final entries = await Future.wait(
@@ -140,21 +146,28 @@ final categoryCriteriaForSlugsProvider = FutureProvider.autoDispose
           .toList(growable: false);
     });
 
-List<CategoryNode> _findCategoryPathBySlug(
-  List<CategoryNode> nodes,
-  String categorySlug,
+final categoryPathsBySlugProvider = Provider<Map<String, List<CategoryNode>>>((
+  ref,
 ) {
-  for (final node in nodes) {
-    if (node.slug == categorySlug) {
-      return <CategoryNode>[node];
-    }
+  final categories = ref.watch(
+    categoriesProvider.select((state) => state.categories),
+  );
 
-    final childPath = _findCategoryPathBySlug(node.children, categorySlug);
+  final paths = <String, List<CategoryNode>>{};
 
-    if (childPath.isNotEmpty) {
-      return <CategoryNode>[node, ...childPath];
+  void collect(CategoryNode node, List<CategoryNode> parentPath) {
+    final path = <CategoryNode>[...parentPath, node];
+
+    paths[node.slug] = path;
+
+    for (final child in node.children) {
+      collect(child, path);
     }
   }
 
-  return const <CategoryNode>[];
-}
+  for (final root in categories) {
+    collect(root, const <CategoryNode>[]);
+  }
+
+  return paths;
+});

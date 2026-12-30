@@ -7,6 +7,7 @@ import 'package:stadtschreiber/provider/poi_selection_provider.dart';
 import 'package:stadtschreiber/provider/selected_poi_provider.dart';
 import 'package:stadtschreiber/provider/visible_pois_menu_state_provider.dart';
 import 'package:stadtschreiber/provider/visible_pois_provider.dart';
+import 'package:stadtschreiber/widgets/visible_pois_menu_bucket_lists.dart';
 import 'package:stadtschreiber/widgets/visible_pois_menu_category_selection.dart';
 import 'package:stadtschreiber/widgets/visible_pois_menu_favorites.dart';
 import 'package:stadtschreiber/widgets/visible_pois_menu_search.dart';
@@ -94,8 +95,17 @@ class _VisiblePoisMenuState extends ConsumerState<VisiblePoisMenu> {
                       widget.onClose();
                     },
                   ),
-
-                  // TOP10
+                  SizedBox(height: 8),
+                  PoiBucketListSelection(
+                    onPoiTap: (poi) {
+                      ref.read(selectedPoiProvider.notifier).setPoi(poi);
+                      ref.read(visiblePoisProvider.notifier).addPois([poi]);
+                      widget.onClose();
+                    },
+                    onClose: () {
+                      widget.onClose();
+                    },
+                  ),
                 ],
               ),
             ),

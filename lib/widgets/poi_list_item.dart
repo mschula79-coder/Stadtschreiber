@@ -9,6 +9,9 @@ import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/provider/user_location_state_provider.dart';
 import 'package:stadtschreiber/services/geo_service.dart';
 import 'package:stadtschreiber/widgets/_icon_getter.dart';
+import 'package:iconify_flutter/iconify_flutter.dart';
+import 'package:iconify_flutter/icons/mdi.dart';
+import 'package:stadtschreiber/models/bucket_list.dart';
 
 class PoiListItem extends ConsumerWidget {
   final PointOfInterest poi;
@@ -17,6 +20,8 @@ class PoiListItem extends ConsumerWidget {
   final double? imageWidth;
   final double? imageHeight;
   final bool? selectEnabled;
+  final BucketMode? bucketMode;
+  final bool showBucketMode;
 
   const PoiListItem({
     super.key,
@@ -26,6 +31,8 @@ class PoiListItem extends ConsumerWidget {
     this.imageWidth,
     this.imageHeight,
     this.selectEnabled,
+    this.bucketMode,
+    this.showBucketMode = false,
   });
 
   @override
@@ -70,11 +77,16 @@ class PoiListItem extends ConsumerWidget {
             }
           },
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16,4),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // ⭐ Textbereich
+                if (showBucketMode) ...[
+                  _buildBucketModeIcon(context),
+                  const SizedBox(width: 10),
+                ],
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +232,7 @@ class PoiListItem extends ConsumerWidget {
                                   poi.featuredImageUrl!,
                                   fit: BoxFit.cover,
                                 )
-                              : SizedBox.shrink()
+                              : SizedBox.shrink(),
                         ),
                       ),
 
@@ -249,6 +261,34 @@ class PoiListItem extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildBucketModeIcon(BuildContext context) {
+    final icon = switch (bucketMode) {
+      BucketMode.wannago => Mdi.bucket_plus_outline,
+      BucketMode.comeback => Mdi.bucket_plus,
+      BucketMode.wasthere => Mdi.pail,
+      null => Mdi.pail_outline,
+    };
+
+    final color = switch (bucketMode) {
+      BucketMode.wannago => Colors.orange,
+      BucketMode.comeback => Colors.blue,
+      BucketMode.wasthere => Colors.green,
+      null => Theme.of(context).colorScheme.onSurfaceVariant,
+    };
+
+    final label = switch (bucketMode) {
+      BucketMode.wannago => 'Möchte ich besuchen',
+      BucketMode.comeback => 'Möchte ich wieder besuchen',
+      BucketMode.wasthere => 'Bereits besucht',
+      null => 'Kein Bucket-Status',
+    };
+
+    return Tooltip(
+      message: label,
+      child: Iconify(icon, size: 24, color: color),
     );
   }
 }

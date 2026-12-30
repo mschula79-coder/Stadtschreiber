@@ -3,5 +3,6 @@ enum PoiSelectionMode {
   search,
   top10,
   favorites,
-  single
+  single,
+  bucketlists
 }

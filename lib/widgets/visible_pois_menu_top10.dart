@@ -52,7 +52,6 @@ class _PoiTop10ListState extends ConsumerState<PoiTop10List> {
     final mode = ref.watch(visiblePoisMenuStateProvider).poiSelectionMode;
     final top10State = ref.watch(top10StateProvider);
 
-    // ⭐ Nur expanden, niemals automatisch collapse
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_lastMode != mode) {
         if (mode == PoiSelectionMode.top10) {
@@ -86,7 +85,7 @@ class _PoiTop10ListState extends ConsumerState<PoiTop10List> {
           onExpansionChanged: (value) {
             ref
                 .read(visiblePoisMenuStateProvider.notifier)
-                .setTileExpanded("top10", value);
+                .setTileExpanded("top10_tile", value);
 
             if (value) {
               ref

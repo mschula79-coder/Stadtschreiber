@@ -184,29 +184,21 @@ final userFavoriteListHeadersProvider =
 
       final response = await Supabase.instance.client
           .from('favorite_lists')
-          .select(
-            'id, user_id, name, created_at',
-          )
-          .eq(
-            'user_id',
-            normalizedUserId,
-          )
+          .select('id, user_id, name, created_at')
+          .eq('user_id', normalizedUserId)
+          .eq('list_type', 'favorite_list')
           .order('name');
 
       return response
           .map<UserFavoritesListDTO>(
-            (row) => UserFavoritesListDTO.fromJson(
-              Map<String, dynamic>.from(row),
-            ),
+            (row) =>
+                UserFavoritesListDTO.fromJson(Map<String, dynamic>.from(row)),
           )
           .toList(growable: false);
     });
 
-final favoritePoisForListProvider =
-    FutureProvider.autoDispose.family<List<PointOfInterest>, String>((
-      ref,
-      listId,
-    ) async {
+final favoritePoisForListProvider = FutureProvider.autoDispose
+    .family<List<PointOfInterest>, String>((ref, listId) async {
       final normalizedListId = listId.trim();
 
       if (normalizedListId.isEmpty) {
@@ -218,19 +210,12 @@ final favoritePoisForListProvider =
       final favoritesResponse = await supabase
           .from('favorites')
           .select('poi_id')
-          .eq(
-            'list_id',
-            normalizedListId,
-          );
+          .eq('list_id', normalizedListId);
 
       final poiIds = favoritesResponse
-          .map(
-            (row) => row['poi_id']?.toString().trim(),
-          )
+          .map((row) => row['poi_id']?.toString().trim())
           .whereType<String>()
-          .where(
-            (poiId) => poiId.isNotEmpty,
-          )
+          .where((poiId) => poiId.isNotEmpty)
           .toSet();
 
       if (poiIds.isEmpty) {
@@ -254,10 +239,7 @@ final favoritePoisForListProvider =
             geom_type,
             osm_id
           ''')
-          .inFilter(
-            'id',
-            poiIds.toList(),
-          );
+          .inFilter('id', poiIds.toList());
 
       final poisById = <String, PointOfInterest>{};
 
@@ -271,15 +253,10 @@ final favoritePoisForListProvider =
 
       final pois = poisById.values.toList()
         ..sort(
-          (first, second) => first.name
-              .trim()
-              .toLowerCase()
-              .compareTo(
-                second.name.trim().toLowerCase(),
-              ),
+          (first, second) => first.name.trim().toLowerCase().compareTo(
+            second.name.trim().toLowerCase(),
+          ),
         );
 
-      return List<PointOfInterest>.unmodifiable(
-        pois,
-      );
+      return List<PointOfInterest>.unmodifiable(pois);
     });

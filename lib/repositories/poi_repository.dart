@@ -358,7 +358,6 @@ class PoiRepository {
     return List<PointOfInterest>.unmodifiable(pois.take(limit.toInt()));
   }
 
-  // TODO Change request (nur für adressensuche?)
   Future<PointOfInterest> saveOSMPoiToSupabase(PointOfInterest poi) async {
     final originalId = poi.id;
     final originalNewPoi = poi.newPoi;
@@ -409,7 +408,6 @@ class PoiRepository {
     await submitPoiDeletion(poiId: id);
   }
 
-  // TODO submitCategoryChange im UI aufrufen statt updatePoiCategories und replace_poi_categories
   Future<void> updatePoiCategories({
     required String poiId,
     required List<String> categories,

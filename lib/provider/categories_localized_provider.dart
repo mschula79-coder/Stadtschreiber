@@ -74,23 +74,27 @@ final categoryLabelBySlugProvider = Provider.family<String?, String>((
   ref,
   slug,
 ) {
+  return ref.watch(
+    localizedCategoryLabelsProvider.select((labels) => labels[slug]),
+  );
+});
+
+final localizedCategoryLabelsProvider = Provider<Map<String, String>>((ref) {
   final categories = ref.watch(localizedCategoriesProvider);
 
-  String? search(List<LocalizedCategoryNode> nodes) {
-    for (final node in nodes) {
-      if (node.slug == slug) {
-        return node.label;
-      }
+  final labels = <String, String>{};
 
-      final result = search(node.children);
+  void collect(LocalizedCategoryNode node) {
+    labels[node.slug] = node.label;
 
-      if (result != null) {
-        return result;
-      }
+    for (final child in node.children) {
+      collect(child);
     }
-
-    return null;
   }
 
-  return search(categories);
+  for (final category in categories) {
+    collect(category);
+  }
+
+  return labels;
 });

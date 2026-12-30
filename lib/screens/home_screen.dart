@@ -133,7 +133,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage>
             menuRight = 30.0;
           } else if (isWide) {
             menuWidth = anyExpanded ? 720.0 : 250.0;
-            menuHeightFactor = anyExpanded ? 0.85 : 0.45;
+            menuHeightFactor = anyExpanded ? 0.85 : 0.50;
             menuRight = 30.0;
           }
 

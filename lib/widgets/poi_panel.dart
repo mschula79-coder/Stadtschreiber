@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconify_flutter/iconify_flutter.dart';
 import 'package:iconify_flutter/icons/mdi.dart';
+import 'package:stadtschreiber/models/bucket_list.dart';
 import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/provider/app_state_provider.dart';
 import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
+import 'package:stadtschreiber/provider/user_bucket_list_provider.dart';
 import 'package:stadtschreiber/provider/user_favorites_provider.dart';
 import 'package:stadtschreiber/theme/app_layout.dart';
 import 'package:stadtschreiber/widgets/modal_poi_favorite_edit.dart';
@@ -27,18 +29,67 @@ class PoiPanel extends ConsumerStatefulWidget {
 
 class _PoiPanelState extends ConsumerState<PoiPanel> {
   double panelHeight = 460;
+  bool _updatingBucketStatus = false;
 
-  @override
-  void initState() {
-    super.initState();
+  String _bucketIcon(BucketMode? mode) {
+    return switch (mode) {
+      null => Mdi.pail_outline,
+      BucketMode.wannago => Mdi.bucket_plus_outline,
+      BucketMode.wasthere => Mdi.pail,
+      BucketMode.comeback => Mdi.bucket_plus,
+    };
+  }
+
+  Future<void> _toggleBucketStatus() async {
+    if (_updatingBucketStatus) {
+      return;
+    }
+
+    setState(() {
+      _updatingBucketStatus = true;
+    });
+
+    try {
+      await ref
+          .read(userBucketListProvider.notifier)
+          .toggleBucketMode(widget.selectedPoi.id);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Bucket-Status konnte nicht geändert werden: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _updatingBucketStatus = false;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLocalGuide = ref.watch(supabaseUserStateProvider).isLocalGuide;
+    final userState = ref.watch(supabaseUserStateProvider);
+
+    final isLocalGuide = userState.isLocalGuide;
+    final isUser = userState.isUser;
+
     final favorites = ref.watch(userFavoritesProvider).value ?? [];
 
     final isFavorite = favorites.any((f) => f.poiID == widget.selectedPoi.id);
+
+    final bucketListAsync = ref.watch(userBucketListProvider);
+
+    final bucketList = bucketListAsync.asData?.value;
+
+    final bucketMode = bucketList?.getPoiStatus(widget.selectedPoi.id);
+
+    final bucketLoading = bucketListAsync.isLoading || _updatingBucketStatus;
 
     return Container(
       decoration: const BoxDecoration(
@@ -63,23 +114,18 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
               ),
             ),
           ),
-
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-
             onVerticalDragUpdate: (details) {
               setState(() {
                 panelHeight -= details.delta.dy;
-
-                // Begrenzen
                 panelHeight = panelHeight.clamp(200.0, 800.0);
               });
             },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
-
               children: [
-                SizedBox(width: 18),
+                const SizedBox(width: 18),
                 Expanded(
                   child: Row(
                     children: [
@@ -93,8 +139,33 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 5),
-                      isLocalGuide
+                      const SizedBox(width: 5),
+                      if (isUser)
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: bucketLoading || bucketListAsync.hasError
+                              ? null
+                              : _toggleBucketStatus,
+                          icon: bucketLoading
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Iconify(
+                                  _bucketIcon(bucketMode),
+                                  color: bucketMode == null
+                                      ? Colors.grey.shade400
+                                      : Colors.grey.shade400,
+                                  size: 24,
+                                ),
+                        ),
+                      const SizedBox(width: 5),
+                      isUser
                           ? isFavorite
                                 ? IconButton(
                                     visualDensity: VisualDensity.compact,
@@ -102,12 +173,10 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                                     constraints: const BoxConstraints(),
                                     icon: Iconify(
                                       Mdi.bookmark,
-                                      color: Colors.amber,
+                                      color: Colors.grey.shade400,
                                       size: 24,
                                     ),
                                     onPressed: () {
-                                      /*                               setState(() => panelHeight = 460);
- */
                                       showDialog(
                                         context: context,
                                         builder: (_) => PoiFavoriteEditModal(
@@ -133,20 +202,17 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                                       );
                                     },
                                   )
-                          : SizedBox.shrink(),
-                      SizedBox(width: 5),
+                          : const SizedBox.shrink(),
+                      const SizedBox(width: 5),
                       isLocalGuide
                           ? Padding(
-                              padding: EdgeInsetsGeometry.only(
-                                left: 0,
-                                right: 5,
-                              ),
+                              padding: const EdgeInsets.only(left: 0, right: 5),
                               child: IconButton(
                                 visualDensity: VisualDensity.compact,
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
                                 onPressed: widget.onTogglePoiEditView,
-                                icon: !ref.read(appStateProvider).isPoiEditMode
+                                icon: !ref.watch(appStateProvider).isPoiEditMode
                                     ? const Icon(
                                         Icons.edit,
                                         color: Color.fromARGB(255, 42, 23, 86),
@@ -157,7 +223,7 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                                       ),
                               ),
                             )
-                          : SizedBox.shrink(),
+                          : const SizedBox.shrink(),
                     ],
                   ),
                 ),
@@ -174,7 +240,7 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                         .setPoiGeomEditMode(false);
                   },
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
               ],
             ),
           ),

@@ -37,6 +37,9 @@ class PoiFavoritesList extends ConsumerStatefulWidget {
 class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
   final Map<Object, List<PointOfInterest>> favPoisByList =
       <Object, List<PointOfInterest>>{};
+  final ExpansibleController expansionController = ExpansibleController();
+  PoiSelectionMode? _lastMode;
+  bool expanded = false;
 
   final Map<Object, Set<String>> selectedCategoriesByList =
       <Object, Set<String>>{};
@@ -56,6 +59,7 @@ class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
     final appUser = ref.watch(supabaseUserStateProvider);
 
     final locale = ref.watch(localeProvider);
+    final mode = ref.watch(visiblePoisMenuStateProvider).poiSelectionMode;
 
     final languageCode = locale.languageCode;
     final countryCode = locale.countryCode;
@@ -63,6 +67,15 @@ class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
     final favoriteListsAsync = ref.watch(
       userFavoriteListHeadersProvider(userId),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_lastMode != mode) {
+        if (mode == PoiSelectionMode.favorites) {
+          expansionController.expand();
+        }
+        _lastMode = mode;
+      }
+    });
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -74,10 +87,12 @@ class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
         minLeadingWidth: 0,
         minVerticalPadding: 0,
         child: ExpansionTile(
+          key: const ValueKey('favorites_tile'),
           tilePadding: const EdgeInsets.only(left: 0, right: 15),
           childrenPadding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
           initiallyExpanded: false,
+          controller: expansionController,
           collapsedShape: const Border(),
           shape: const Border(),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -112,155 +127,181 @@ class _PoiFavoritesListState extends ConsumerState<PoiFavoritesList> {
               ),
             ],
           ),
-          children: 
-          [
+          children: [
             appUser.isGuest
-          ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-            Text('Melde dich an, um deine Favoritenlisten zu sehen oder registriere dich, um eigene Favoritenlisten zu erstellen.', style: TextStyle(fontSize: 14, color: Colors.grey.shade600),),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/welcome',
-                  (_) => false,
-                );
-              },
-              child: Text('Zum Startbildschirm zurückkehren', style: TextStyle(fontSize: 14),),
-            ),
-          ],)
-          : favoriteListsAsync.when(
-              data: (favoriteLists) {
-                if (favoriteLists.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsets.zero,
-                    child: Text(
-                      getText(
-                        'noFavoritesListsAvailable',
-                        languageCode: languageCode,
-                        countryCode: countryCode,
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        getText(
+                          'loginForFavoriteLists',
+                          languageCode: languageCode,
+                          countryCode: countryCode,
+                        ),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade600,
+                      const SizedBox(height: 10),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            '/welcome',
+                            (_) => false,
+                          );
+                        },
+                        child: Text(
+                          getText(
+                            'backtowelcome',
+                            languageCode: languageCode,
+                            countryCode: countryCode,
+                          ),
+                          style: TextStyle(fontSize: 14),
+                        ),
                       ),
-                    ),
-                  );
-                }
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: favoriteLists
-                      .map((listDto) {
-                        final Object listId = listDto.id;
-
-                        final tileKey = _getTileKey(listId);
-
-                        final tileController = _getTileController(listId);
-
-                        final isExpanded = expandedListIds.contains(listId);
-
-                        final isDeleting = deletingListIds.contains(listId);
-
-                        return StatefulBuilder(
-                          builder: (context, setTileState) {
-                            final selectedCategories =
-                                selectedCategoriesByList[listId] ?? <String>{};
-
-                            final isFilterActive =
-                                selectedCategories.isNotEmpty;
-
-                            return Container(
-                              key: tileKey,
-                              child: ExpansionTile(
-                                key: ValueKey<String>('favorites_$listId'),
-                                controller: tileController,
-                                enabled: !isDeleting,
-                                maintainState: false,
-                                leading: isDeleting
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Iconify(
-                                        Mdi.playlist_check,
-                                        color: Colors.black87,
-                                        size: 18,
-                                      ),
-                                tilePadding: const EdgeInsets.only(
-                                  left: 5,
-                                  right: 15,
-                                ),
-                                childrenPadding: const EdgeInsets.only(left: 6),
-                                collapsedShape: const Border(),
-                                shape: const Border(),
-                                expandedCrossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                expandedAlignment: Alignment.topLeft,
-                                title: Text(
-                                  '  ${listDto.name}',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.normal,
-                                  ),
-                                ),
-                                children: isExpanded
-                                    ? <Widget>[
-                                        _buildFavoriteListContent(
-                                          context: context,
-                                          listId: listId,
-                                          listName: listDto.name,
-                                          userId: userId,
-                                          languageCode: languageCode,
-                                          countryCode: countryCode,
-                                          selectedCategories:
-                                              selectedCategories,
-                                          isFilterActive: isFilterActive,
-                                          setTileState: setTileState,
-                                        ),
-                                      ]
-                                    : const <Widget>[],
-                                onExpansionChanged: (expanded) {
-                                  setState(() {
-                                    if (expanded) {
-                                      expandedListIds.add(listId);
-                                    } else {
-                                      expandedListIds.remove(listId);
-                                    }
-                                  });
-
-                                  if (expanded) {
-                                    _scrollToTile(tileKey);
-                                  }
-                                },
-                              ),
-                            );
-                          },
+                    ],
+                  )
+                : favoriteListsAsync.when(
+                    data: (favoriteLists) {
+                      if (favoriteLists.isEmpty) {
+                        return Padding(
+                          padding: EdgeInsets.zero,
+                          child: Text(
+                            getText(
+                              'noFavoritesListsAvailable',
+                              languageCode: languageCode,
+                              countryCode: countryCode,
+                            ),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
                         );
-                      })
-                      .toList(growable: false),
-                );
-              },
-              loading: () {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: favoriteLists
+                            .map((listDto) {
+                              final Object listId = listDto.id;
+
+                              final tileKey = _getTileKey(listId);
+
+                              final tileController = _getTileController(listId);
+
+                              final isExpanded = expandedListIds.contains(
+                                listId,
+                              );
+
+                              final isDeleting = deletingListIds.contains(
+                                listId,
+                              );
+
+                              return StatefulBuilder(
+                                builder: (context, setTileState) {
+                                  final selectedCategories =
+                                      selectedCategoriesByList[listId] ??
+                                      <String>{};
+
+                                  final isFilterActive =
+                                      selectedCategories.isNotEmpty;
+
+                                  return Container(
+                                    key: tileKey,
+                                    child: ExpansionTile(
+                                      key: ValueKey<String>(
+                                        'favorites_$listId',
+                                      ),
+                                      controller: tileController,
+                                      enabled: !isDeleting,
+                                      maintainState: false,
+                                      leading: isDeleting
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : const Iconify(
+                                              Mdi.playlist_check,
+                                              color: Colors.black87,
+                                              size: 18,
+                                            ),
+                                      tilePadding: const EdgeInsets.only(
+                                        left: 5,
+                                        right: 15,
+                                      ),
+                                      childrenPadding: const EdgeInsets.only(
+                                        left: 6,
+                                      ),
+                                      collapsedShape: const Border(),
+                                      shape: const Border(),
+                                      expandedCrossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      expandedAlignment: Alignment.topLeft,
+                                      title: Text(
+                                        '  ${listDto.name}',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.normal,
+                                        ),
+                                      ),
+                                      children: isExpanded
+                                          ? <Widget>[
+                                              _buildFavoriteListContent(
+                                                context: context,
+                                                listId: listId,
+                                                listName: listDto.name,
+                                                userId: userId,
+                                                languageCode: languageCode,
+                                                countryCode: countryCode,
+                                                selectedCategories:
+                                                    selectedCategories,
+                                                isFilterActive: isFilterActive,
+                                                setTileState: setTileState,
+                                              ),
+                                            ]
+                                          : const <Widget>[],
+                                      onExpansionChanged: (expanded) {
+                                        setState(() {
+                                          if (expanded) {
+                                            expandedListIds.add(listId);
+                                          } else {
+                                            expandedListIds.remove(listId);
+                                          }
+                                        });
+
+                                        if (expanded) {
+                                          _scrollToTile(tileKey);
+                                        }
+                                      },
+                                    ),
+                                  );
+                                },
+                              );
+                            })
+                            .toList(growable: false),
+                      );
+                    },
+                    loading: () {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      );
+                    },
+                    error: (error, stackTrace) {
+                      return Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text('Fehler: $error'),
+                      );
+                    },
                   ),
-                );
-              },
-              error: (error, stackTrace) {
-                return Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text('Fehler: $error'),
-                );
-              },
-            ),
           ],
         ),
       ),

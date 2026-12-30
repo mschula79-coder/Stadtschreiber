@@ -142,7 +142,7 @@ class _PoiCategorySelectionState extends ConsumerState<PoiCategorySelection> {
           onExpansionChanged: (value) {
             ref
                 .read(visiblePoisMenuStateProvider.notifier)
-                .setTileExpanded('categories', value);
+                .setTileExpanded('categories_tile', value);
 
             if (value) {
               ref
