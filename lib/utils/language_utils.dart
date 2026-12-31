@@ -448,7 +448,7 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
       return 'Bestätigung vor dem Hochladen erforderlich';
     case 'bucketList':
       return 'Bucket List';
-      
+
     case 'confirmPhotoRightsText':
       return 'Ich bestätige, dass das Bild von mir oder einer mir bekannten Person aufgenommen wurde und dass ich über die erforderlichen Rechte und Einwilligungen verfüge, um es auf Stadtschreiber zu veröffentlichen. Gesichter von Personen, von denen ich keine Einwilligung eingeholt habe, habe ich unkenntlich gemacht, z.B. mit https://www.canva.com/features/photo-blur/.';
 
@@ -462,6 +462,31 @@ String getText(String textCode, {String? languageCode, String? countryCode}) {
     case 'noPoisOnBucketList':
       return 'Keine Orte auf der Bucket List';
 
+    case 'wannago':
+      return 'Möchte ich besuchen';
+
+    case 'wasthere':
+      return 'Ich war da';
+
+    case 'comeback':
+      return 'Ich war da und komme wieder';
+
+    case 'bucketNotInterested':
+      return 'Interessiert mich nicht';
+
+    case 'bucketStatusUpdateFailed':
+      return 'Bucket-Status konnte nicht geändert werden';
+    case 'hideSubcategories':
+      return 'Sub-Kategorien ausblenden';
+
+    case 'showSubcategories':
+      return 'Sub-Kategorien einblenden';
+    case 'claimOwnershipOrReportWrongData':
+      return 'Ich möchte inkorrekte Daten melden oder ich bin Besitzer:in/Betreiber:in dieses Ortes und möchte die Kontrolle über die Datenpflege übernehmen';
+    case 'contactUs':
+      return 'Kontaktiere Stadtschreiber';
+    case 'navigateViaGoogleMaps':
+      return 'Navigiere zum Ort via Google Maps';
     default:
       return 'NO TEXT FOUND FOR $textCode';
   }

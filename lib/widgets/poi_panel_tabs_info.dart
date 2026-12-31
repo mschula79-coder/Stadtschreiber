@@ -25,6 +25,7 @@ import 'package:stadtschreiber/provider/pois_for_categories_provider.dart';
 import 'package:stadtschreiber/provider/radius_filtered_pois_provider.dart';
 import 'package:stadtschreiber/widgets/modal_poi_features_edit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PoiPanelInfoTab extends ConsumerWidget {
   const PoiPanelInfoTab({super.key});
@@ -252,28 +253,37 @@ class PoiPanelInfoTab extends ConsumerWidget {
                             ),
                             child: Row(
                               children: [
-                                Iconify(Mdi.internet, size: 24),
+                                Iconify(
+                                  Mdi.internet,
+                                  size: 24,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
                                 const SizedBox(width: 10),
                               ],
                             ),
                           )
                         : const SizedBox.shrink(),
 
-                    selectedPoi.metadata.getGoogleMapsLink().isNotEmpty
-                        ? InkWell(
-                            onTap: () => openLink(
-                              context,
-                              selectedPoi.metadata.getGoogleMapsLink(),
+                    InkWell(
+                      onTap: () => openLink(
+                        context,
+                        'https://www.google.com/maps/search/?api=1&query=${selectedPoi.location.lat},${selectedPoi.location.lon}',
+                      ),
+                      child: Row(
+                        children: [
+                          Tooltip(
+                            message: getText('navigateViaGoogleMaps', languageCode: languageCode,countryCode: countryCode),
+                            child: Iconify(
+                              Mdi.google_maps,
+                              size: 24,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
-                            child: Row(
-                              children: [
-                                Iconify(Mdi.google_maps, size: 24),
-                                const SizedBox(width: 10),
-                              ],
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                    selectedPoi.metadata.getOSMLink().isNotEmpty
+                          ),
+                          SizedBox(width: 10),
+                        ],
+                      ),
+                    ),
+                    /* selectedPoi.metadata.getOSMLink().isNotEmpty
                         ? InkWell(
                             onTap: () => openLink(
                               context,
@@ -314,7 +324,7 @@ class PoiPanelInfoTab extends ConsumerWidget {
                               ],
                             ),
                           )
-                        : const SizedBox.shrink(),
+                        : const SizedBox.shrink(), */
                   ],
                 ),
               ),
@@ -586,6 +596,85 @@ class PoiPanelInfoTab extends ConsumerWidget {
           ),
 
           const SizedBox(height: 24),
+
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                getText(
+                  'claimOwnershipOrReportWrongData',
+                  languageCode: languageCode,
+                  countryCode: countryCode,
+                ),
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () async {
+                  final authUser = Supabase.instance.client.auth.currentUser;
+                  final userState = ref.read(supabaseUserStateProvider);
+
+                  final username = authUser == null ? null : userState.username;
+                  final email = authUser?.email;
+
+                  final subject = 'Anfrage zu Ort: ${selectedPoi.name}';
+
+                  final userInformation = authUser == null
+                      ? 'kein User'
+                      : '''
+Benutzername: ${username ?? '-'}
+E-Mail: ${email ?? '-'}
+
+''';
+
+                  final body =
+                      '''
+Hallo Stadtschreiber
+
+Ich habe eine Anfrage zum folgenden Ort auf Stadtschreiber:
+
+Name: ${selectedPoi.name}
+POI-ID: ${selectedPoi.id}
+User: 
+${userInformation}Mein Anliegen:
+[Bitte beschreibe dein Anliegen.]
+
+Liebe Grüsse
+...
+
+''';
+
+                  final emailUri = Uri(
+                    scheme: 'mailto',
+                    path: 'stadtschreiber.basel@gmail.com',
+                    query:
+                        'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+                  );
+
+                  await launchUrl(
+                    emailUri,
+                    mode: LaunchMode.externalApplication,
+                  );
+                },
+                child: Row(
+                  children: [
+                    const Icon(Icons.mail, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        getText(
+                          'contactUs',
+                          languageCode: languageCode,
+                          countryCode: countryCode,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
 
           verificationAsync.when(
             data: (verification) {

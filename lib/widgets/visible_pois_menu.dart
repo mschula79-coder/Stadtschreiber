@@ -7,6 +7,7 @@ import 'package:stadtschreiber/provider/poi_selection_provider.dart';
 import 'package:stadtschreiber/provider/selected_poi_provider.dart';
 import 'package:stadtschreiber/provider/visible_pois_menu_state_provider.dart';
 import 'package:stadtschreiber/provider/visible_pois_provider.dart';
+import 'package:stadtschreiber/widgets/poi_bucket_mode_button.dart';
 import 'package:stadtschreiber/widgets/visible_pois_menu_bucket_lists.dart';
 import 'package:stadtschreiber/widgets/visible_pois_menu_category_selection.dart';
 import 'package:stadtschreiber/widgets/visible_pois_menu_favorites.dart';
@@ -168,7 +169,7 @@ class _VisiblePoisMenuState extends ConsumerState<VisiblePoisMenu> {
                         ),
                       SizedBox(width: 0),
                       if (selectedPoiCount > 0)
-                        Text(
+                        ...[Text(
                           "$selectedPoiCount",
 
                           style: const TextStyle(
@@ -176,6 +177,9 @@ class _VisiblePoisMenuState extends ConsumerState<VisiblePoisMenu> {
                             fontSize: 8,
                           ),
                         ),
+                                              SizedBox(width: 6),
+                        PoiBucketModeButton(),
+                        ],
 
                       const SizedBox(width: 0),
 

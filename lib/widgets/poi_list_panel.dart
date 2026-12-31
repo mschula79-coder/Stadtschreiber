@@ -16,6 +16,7 @@ import 'package:stadtschreiber/theme/app_layout.dart';
 import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/modal_poi_categories_edit.dart';
 import 'package:stadtschreiber/widgets/modal_poi_favorite_edit.dart';
+import 'package:stadtschreiber/widgets/poi_bucket_mode_button.dart';
 /* import 'package:stadtschreiber/utils/language_utils.dart';
  */
 import 'package:stadtschreiber/widgets/poi_list_item.dart';
@@ -38,6 +39,7 @@ class _PoiListState extends ConsumerState<PoiListPanel> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(supabaseUserStateProvider).isAdmin;
+    final int selectedPoiCount = ref.watch(poiSelectionProvider).length;
 
     final visiblePois = ref.watch(sortedVisiblePoisProvider);
     return Container(
@@ -69,7 +71,7 @@ class _PoiListState extends ConsumerState<PoiListPanel> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(left: 16, top:12),
+                      padding: EdgeInsets.only(left: 16, top: 12),
                       child: Icon(
                         Icons.visibility,
                         color: Colors.black54,
@@ -155,6 +157,18 @@ class _PoiListState extends ConsumerState<PoiListPanel> {
               SizedBox(width: 5),
 
               // Alle de-markieren
+              if (selectedPoiCount > 0) ...[
+                Text(
+                  "$selectedPoiCount",
+
+                  style: const TextStyle(
+                    fontWeight: FontWeight.normal,
+                    fontSize: 8,
+                  ),
+                ),
+                PoiBucketModeButton(),
+              ],
+
               IconButton(
                 padding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,

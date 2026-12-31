@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconify_flutter/iconify_flutter.dart';
 import 'package:iconify_flutter/icons/mdi.dart';
@@ -17,7 +16,6 @@ import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/provider/visible_pois_menu_state_provider.dart';
 import 'package:stadtschreiber/services/geo_service.dart';
 import 'package:stadtschreiber/utils/language_utils.dart';
-import 'package:stadtschreiber/widgets/modal_message_box.dart';
 import 'package:stadtschreiber/widgets/poi_list_item.dart';
 
 class PoiSearch extends ConsumerStatefulWidget {
@@ -100,7 +98,6 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
       _lastMode = mode;
     });
 
-    final isAdmin = ref.watch(supabaseUserStateProvider).isAdmin;
     final correctedCamera = ref.watch(cameraPositionPanelCorrectedProvider);
 
     return Theme(
@@ -153,11 +150,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
                   ),
                 ),
               ),
-              if (isAdmin)
-                IconButton(
-                  onPressed: showTagInfoModal,
-                  icon: const Icon(Icons.question_mark),
-                ),
+
             ],
           ),
 
@@ -569,29 +562,7 @@ class _PoiSearchState extends ConsumerState<PoiSearch> {
     });
   }
 
-  Future<void> showTagInfoModal() async {
-    final osmKeysJson = await rootBundle.loadString(
-      'assets/data/osm_keys.json',
-    );
-
-    if (!mounted) {
-      return;
-    }
-
-    final message =
-        'Suche nach benannten Objekten:\n'
-        '"osmn" Suchbegriff\n\n'
-        'Suche nach Gebäuden:\n'
-        '"osmb" Suchbegriff\n\n'
-        'Suche nach Tags:\n'
-        'OSM tag key=value '
-        '(value optional) Suchbegriff\n\n'
-        'Verfügbare Keys und Values:\n\n'
-        '$osmKeysJson';
-
-    messageBox(context, message, 'Hinweis für Admin Suchsyntax');
-  }
-
+  
   void _setSearchMode(PoiSearchMode searchMode) {
     if (_searchMode == searchMode) {
       return;

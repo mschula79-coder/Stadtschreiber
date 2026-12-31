@@ -34,6 +34,9 @@ class _PoiBucketListSelectionState
     extends ConsumerState<PoiBucketListSelection> {
   final TextEditingController _filterController = TextEditingController();
   final ExpansibleController expansionController = ExpansibleController();
+
+  final Set<String> _hiddenSubcategoryIds = <String>{};
+
   PoiSelectionMode? _lastMode;
 
   String _filter = '';
@@ -53,20 +56,26 @@ class _PoiBucketListSelectionState
     final locale = ref.watch(localeProvider);
     final languageCode = locale.languageCode;
     final countryCode = locale.countryCode;
+
     final mode = ref.watch(visiblePoisMenuStateProvider).poiSelectionMode;
 
     final bucketListAsync = ref.watch(userBucketListProvider);
     final bucketTreeAsync = ref.watch(userBucketListTreeProvider);
 
     final bucketList = bucketListAsync.asData?.value;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_lastMode != mode) {
-        if (mode == PoiSelectionMode.top10) {
-          expansionController.expand();
-        }
-        _lastMode = mode;
+      if (!mounted || _lastMode == mode) {
+        return;
       }
+
+      if (mode == PoiSelectionMode.bucketlists) {
+        expansionController.expand();
+      }
+
+      _lastMode = mode;
     });
+
     return Theme(
       data: Theme.of(context).copyWith(
         dividerColor: Colors.transparent,
@@ -104,7 +113,6 @@ class _PoiBucketListSelectionState
                   .setPoiSelectionMode(PoiSelectionMode.bucketlists);
             }
           },
-
           title: Row(
             children: [
               Iconify(Mdi.pail, color: Colors.grey.shade600),
@@ -122,11 +130,7 @@ class _PoiBucketListSelectionState
                   ),
                 ),
               ),
-              if (bucketList != null)
-                Text(
-                  '(${bucketList.pois.length})',
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
+              
             ],
           ),
           children: [
@@ -158,7 +162,13 @@ class _PoiBucketListSelectionState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ...filteredTree.map(
-                      (node) => _buildCategoryNode(context, node, depth: 0),
+                      (node) => _buildCategoryNode(
+                        context,
+                        node,
+                        depth: 0,
+                        languageCode: languageCode,
+                        countryCode: countryCode,
+                      ),
                     ),
                   ],
                 );
@@ -304,10 +314,85 @@ class _PoiBucketListSelectionState
     return result;
   }
 
+  List<PointOfInterest> _collectPois(BucketListCategoryNode node) {
+    final poisById = <String, PointOfInterest>{};
+
+    void collect(BucketListCategoryNode current) {
+      for (final poi in current.pois) {
+        poisById.putIfAbsent(poi.id, () => poi);
+      }
+
+      for (final child in current.children) {
+        collect(child);
+      }
+    }
+
+    collect(node);
+
+    final pois = poisById.values.toList();
+
+    pois.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+    return pois;
+  }
+
+  Widget _buildSubcategoryButton(
+    BucketListCategoryNode node, {
+    required double leftPadding,
+    required String languageCode,
+    required String? countryCode,
+  }) {
+    final isHidden = _hiddenSubcategoryIds.contains(node.category.id);
+
+    return Padding(
+      padding: EdgeInsets.only(left: leftPadding + 32, right: 15, bottom: 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            alignment: Alignment.centerLeft,
+          ),
+          onPressed: () {
+            setState(() {
+              if (isHidden) {
+                _hiddenSubcategoryIds.remove(node.category.id);
+              } else {
+                _hiddenSubcategoryIds.add(node.category.id);
+              }
+            });
+          },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              isHidden 
+              ? Iconify(Mdi.file_tree, size: 16, color: Theme.of(context).colorScheme.primary) 
+              : Iconify(Mdi.file_tree_outline, size: 16, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  getText(
+                    isHidden ? 'showSubcategories' : 'hideSubcategories',
+                    languageCode: languageCode,
+                    countryCode: countryCode,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCategoryNode(
     BuildContext context,
     BucketListCategoryNode node, {
     required int depth,
+    required String languageCode,
+    required String? countryCode,
   }) {
     final category = node.category;
     final categorySlug = category.slug.trim();
@@ -317,7 +402,16 @@ class _PoiBucketListSelectionState
     }
 
     final leftPadding = depth * 16.0;
+
+    final isRoot = depth == 0;
+    final hasSubcategories = node.children.isNotEmpty;
+
+    final hideSubcategories =
+        isRoot && _hiddenSubcategoryIds.contains(category.id);
+
     final poiCount = _countPois(node);
+
+    final displayedPois = hideSubcategories ? _collectPois(node) : node.pois;
 
     Widget buildTitle() {
       return Wrap(
@@ -326,13 +420,13 @@ class _PoiBucketListSelectionState
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(category.label, style: const TextStyle(fontSize: 16)),
-          if (depth < 1) getIcon(categorySlug, 28, null),
+          if (isRoot) getIcon(categorySlug, 28, null),
           Text('($poiCount)', style: Theme.of(context).textTheme.labelSmall),
         ],
       );
     }
 
-    if (node.children.isNotEmpty || node.pois.isNotEmpty) {
+    if (hasSubcategories || node.pois.isNotEmpty) {
       return ExpansionTile(
         key: PageStorageKey<String>(
           'bucket-category-${category.id}-${expandAll ? 'expanded' : 'collapsed'}',
@@ -346,12 +440,26 @@ class _PoiBucketListSelectionState
         shape: const Border(),
         title: buildTitle(),
         children: [
-          ...node.pois.map(
+          if (isRoot && hasSubcategories)
+            _buildSubcategoryButton(
+              node,
+              leftPadding: leftPadding,
+              languageCode: languageCode,
+              countryCode: countryCode,
+            ),
+          ...displayedPois.map(
             (poi) => _buildPoiTile(context, poi, depth: depth + 1),
           ),
-          ...node.children.map(
-            (child) => _buildCategoryNode(context, child, depth: depth + 1),
-          ),
+          if (!hideSubcategories)
+            ...node.children.map(
+              (child) => _buildCategoryNode(
+                context,
+                child,
+                depth: depth + 1,
+                languageCode: languageCode,
+                countryCode: countryCode,
+              ),
+            ),
         ],
       );
     }
@@ -373,7 +481,7 @@ class _PoiBucketListSelectionState
         poi: poi,
         bucketMode: bucketMode,
         showBucketMode: true,
-        selectEnabled: false,
+        selectEnabled: true,
         imageWidth: 80,
         imageHeight: 80,
         paddingLeft: 0,

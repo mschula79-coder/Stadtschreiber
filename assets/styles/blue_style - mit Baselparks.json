@@ -18,7 +18,7 @@
       "tiles": ["http://192.168.1.6:3000/tiles/{z}/{x}/{y}.pbf"], 
       "minzoom": 0, 
       "maxzoom": 15 
-    },
+    }
   },
   "sprite": "assets/styles/sprites/sprite",
   "glyphs": "assets/fonts/{fontstack}/{range}.pbf",

@@ -5,11 +5,14 @@ import 'package:iconify_flutter/icons/mdi.dart';
 import 'package:stadtschreiber/models/bucket_list.dart';
 import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/provider/app_state_provider.dart';
+import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/provider/user_bucket_list_provider.dart';
 import 'package:stadtschreiber/provider/user_favorites_provider.dart';
 import 'package:stadtschreiber/theme/app_layout.dart';
+import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/modal_poi_favorite_edit.dart';
+import 'package:stadtschreiber/widgets/poi_bucket_mode_popup.dart';
 import 'poi_panel_tabs.dart';
 import '../provider/selected_poi_provider.dart';
 
@@ -91,6 +94,9 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
 
     final bucketLoading = bucketListAsync.isLoading || _updatingBucketStatus;
 
+    final languageCode = ref.watch(localeProvider).languageCode;
+    final countryCode = ref.watch(localeProvider).countryCode;
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -141,28 +147,46 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                       ),
                       const SizedBox(width: 5),
                       if (isUser)
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          onPressed: bucketLoading || bucketListAsync.hasError
-                              ? null
-                              : _toggleBucketStatus,
-                          icon: bucketLoading
-                              ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Iconify(
-                                  _bucketIcon(bucketMode),
-                                  color: bucketMode == null
-                                      ? Colors.grey.shade400
-                                      : Colors.grey.shade400,
-                                  size: 24,
-                                ),
+                        Builder(
+                          builder: (buttonContext) {
+                            return GestureDetector(
+                              onLongPress:
+                                  bucketLoading || bucketListAsync.hasError
+                                  ? null
+                                  : () => _showBucketModePopup(buttonContext),
+                              child: IconButton(
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                tooltip: bucketLoading
+                                    ? 'loading'
+                                    : getText(
+                                        bucketMode?.name ?? 'bucketNotInterested',
+                                        languageCode: languageCode,
+                                        countryCode: countryCode,
+                                      ),
+                                onPressed:
+                                    bucketLoading || bucketListAsync.hasError
+                                    ? null
+                                    : _toggleBucketStatus,
+                                icon: bucketLoading
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Iconify(
+                                        _bucketIcon(bucketMode),
+                                        color: bucketMode == null
+                                            ? Colors.grey.shade400
+                                            : Colors.amber,
+                                        size: 24,
+                                      ),
+                              ),
+                            );
+                          },
                         ),
                       const SizedBox(width: 5),
                       isUser
@@ -173,7 +197,7 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
                                     constraints: const BoxConstraints(),
                                     icon: Iconify(
                                       Mdi.bookmark,
-                                      color: Colors.grey.shade400,
+                                      color: Colors.black87,
                                       size: 24,
                                     ),
                                     onPressed: () {
@@ -248,5 +272,35 @@ class _PoiPanelState extends ConsumerState<PoiPanel> {
         ],
       ),
     );
+  }
+
+  Future<void> _showBucketModePopup(BuildContext buttonContext) async {
+    if (_updatingBucketStatus) return;
+
+    final selection = await PoiBucketModePopup.show(buttonContext);
+
+    if (selection == null || !mounted) return;
+
+    setState(() {
+      _updatingBucketStatus = true;
+    });
+
+    try {
+      await ref
+          .read(userBucketListProvider.notifier)
+          .setBucketMode(widget.selectedPoi.id, selection.bucketMode);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _updatingBucketStatus = false;
+        });
+      }
+    }
   }
 }

@@ -173,14 +173,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage>
                     ),
                   ),
 
-                Positioned(
+                /* Positioned(
                   top: 30,
                   left: 25,
                   child: Image.asset(
                     'assets/icons/basel-no-bg.png',
                     height: 28,
                   ),
-                ),
+                ), */
                 Positioned(
                   top: 20,
                   right: 20,

@@ -85,11 +85,11 @@ class PoiMetadata {
 
   Map<String, String> getLinks() {
     final Map<String, String> links = {
-      "applemaps": getAppleMapsLink(),
+/*       "applemaps": getAppleMapsLink(),
       "googlemaps": getGoogleMapsLink(),
-      "OSM" : getOSMLink(),
+      "OSM" : getOSMLink(), */
       "website": getWebsiteLink(),
-      "wikipedia": getWikipediaLink(),
+/*       "wikipedia": getWikipediaLink(), */
     };
     return links;
   }

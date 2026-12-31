@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:stadtschreiber/models/poi.dart';
 import 'package:stadtschreiber/provider/camera_provider.dart';
+import 'package:stadtschreiber/provider/locale_provider.dart';
 import 'package:stadtschreiber/provider/poi_ratings_provider.dart';
 import 'package:stadtschreiber/provider/poi_selection_provider.dart';
 import 'package:stadtschreiber/provider/supabase_user_state_provider.dart';
 import 'package:stadtschreiber/provider/user_location_state_provider.dart';
 import 'package:stadtschreiber/services/geo_service.dart';
+import 'package:stadtschreiber/utils/language_utils.dart';
 import 'package:stadtschreiber/widgets/_icon_getter.dart';
 import 'package:iconify_flutter/iconify_flutter.dart';
 import 'package:iconify_flutter/icons/mdi.dart';
@@ -49,7 +51,9 @@ class PoiListItem extends ConsumerWidget {
         : 0;
 
     final poiRatingsAsync = ref.watch(poiRatingsWithStatsProvider(poi.id));
-
+    final locale = ref.watch(localeProvider);
+    final languageCode = locale.languageCode;
+    final countryCode = locale.countryCode;
     // ⭐ Auswahlstatus
     final selection = ref.watch(poiSelectionProvider);
     final isSelected = selection.contains(poi);
@@ -82,10 +86,6 @@ class PoiListItem extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // ⭐ Textbereich
-                if (showBucketMode) ...[
-                  _buildBucketModeIcon(context),
-                  const SizedBox(width: 10),
-                ],
 
                 Expanded(
                   child: Column(
@@ -139,6 +139,10 @@ class PoiListItem extends ConsumerWidget {
                                 ),
                               ],
                             ),
+                          if (showBucketMode) ...[
+                            const SizedBox(width: 10),
+                            _buildBucketModeIcon(context, languageCode, countryCode),
+                          ],
                         ],
                       ),
 
@@ -264,7 +268,7 @@ class PoiListItem extends ConsumerWidget {
     );
   }
 
-  Widget _buildBucketModeIcon(BuildContext context) {
+  Widget _buildBucketModeIcon(BuildContext context, String languageCode, String? countryCode) {
     final icon = switch (bucketMode) {
       BucketMode.wannago => Mdi.bucket_plus_outline,
       BucketMode.comeback => Mdi.bucket_plus,
@@ -273,22 +277,17 @@ class PoiListItem extends ConsumerWidget {
     };
 
     final color = switch (bucketMode) {
-      BucketMode.wannago => Colors.orange,
-      BucketMode.comeback => Colors.blue,
-      BucketMode.wasthere => Colors.green,
+      BucketMode.wannago => Colors.grey.shade600,
+      BucketMode.comeback => Colors.grey.shade600,
+      BucketMode.wasthere => Colors.grey.shade600,
       null => Theme.of(context).colorScheme.onSurfaceVariant,
     };
 
-    final label = switch (bucketMode) {
-      BucketMode.wannago => 'Möchte ich besuchen',
-      BucketMode.comeback => 'Möchte ich wieder besuchen',
-      BucketMode.wasthere => 'Bereits besucht',
-      null => 'Kein Bucket-Status',
-    };
+    final label = getText(bucketMode?.name ?? 'bucketNotInterested', languageCode: languageCode, countryCode: countryCode);
 
     return Tooltip(
       message: label,
-      child: Iconify(icon, size: 24, color: color),
+      child: Iconify(icon, size: 16, color: color),
     );
   }
 }
